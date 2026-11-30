@@ -57,7 +57,7 @@ let
         layer = "top";
         height = 42;
         spacing = 6;
-        output = output;
+        inherit output;
         modules-left = [ "custom/network-info-${output}" ];
         modules-center = centerModulesOrder;
       }
