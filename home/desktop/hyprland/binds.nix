@@ -1,4 +1,4 @@
-# Carried over from plasma/shortcuts.nix where a Hyprland equivalent exists
+# Hyprland's own default chords — share/hypr/hyprland.lua in the package
 
 {
   wayland.windowManager.hyprland.settings = {
@@ -7,48 +7,52 @@
     "$launcher" = "vicinae toggle";
 
     bind = [
-      # Workspaces (kwinrc.Desktops.Number = 4, kwin.nix)
       "$mod, 1, workspace, 1"
       "$mod, 2, workspace, 2"
       "$mod, 3, workspace, 3"
       "$mod, 4, workspace, 4"
+      "$mod, 5, workspace, 5"
+      "$mod, 6, workspace, 6"
+      "$mod, 7, workspace, 7"
+      "$mod, 8, workspace, 8"
+      "$mod, 9, workspace, 9"
+      "$mod, 0, workspace, 10"
 
-      "$mod CTRL, 1, movetoworkspace, 1"
-      "$mod CTRL, 2, movetoworkspace, 2"
-      "$mod CTRL, 3, movetoworkspace, 3"
-      "$mod CTRL, 4, movetoworkspace, 4"
+      "$mod SHIFT, 1, movetoworkspace, 1"
+      "$mod SHIFT, 2, movetoworkspace, 2"
+      "$mod SHIFT, 3, movetoworkspace, 3"
+      "$mod SHIFT, 4, movetoworkspace, 4"
+      "$mod SHIFT, 5, movetoworkspace, 5"
+      "$mod SHIFT, 6, movetoworkspace, 6"
+      "$mod SHIFT, 7, movetoworkspace, 7"
+      "$mod SHIFT, 8, movetoworkspace, 8"
+      "$mod SHIFT, 9, movetoworkspace, 9"
+      "$mod SHIFT, 0, movetoworkspace, 10"
 
-      # Focus movement — kwin.nix's Krohnkite binds the same chord
-      "$mod SHIFT, up, movefocus, u"
-      "$mod SHIFT, down, movefocus, d"
-      "$mod SHIFT, left, movefocus, l"
-      "$mod SHIFT, right, movefocus, r"
+      # Focus movement
+      "$mod, up, movefocus, u"
+      "$mod, down, movefocus, d"
+      "$mod, left, movefocus, l"
+      "$mod, right, movefocus, r"
 
       # Window controls
-      "ALT, F4, killactive"
-      "$mod, F, fullscreen, 0"
+      "$mod, C, killactive"
       "$mod, V, togglefloating"
 
       # Launchers
-      "$mod, Return, exec, $term"
       "$mod, Q, exec, $term"
-      "$mod, Space, exec, $launcher"
-      "ALT, Space, exec, $launcher"
+      "$mod, R, exec, $launcher"
 
+      # Win + L style lock
       "$mod, L, exec, hyprlock"
 
       # Ends the compositor back to SDDM — switching to Plasma is a logout, not a reboot.
-      "$mod SHIFT, E, exit"
+      "$mod, M, exit"
     ];
 
     bindm = [
       "$mod, mouse:272, movewindow"
       "$mod, mouse:273, resizewindow"
-    ];
-
-    # Bare SUPER opens Vicinae
-    bindr = [
-      "$mod, SUPER_L, exec, $launcher"
     ];
   };
 }
