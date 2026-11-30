@@ -54,6 +54,7 @@ or `home/`.
 | [WhatWeb](https://github.com/urbanadventurer/WhatWeb/wiki) | probe | Web server and technology fingerprinting | [Wiki](https://github.com/urbanadventurer/WhatWeb/wiki) |
 | [Gobuster](https://github.com/OJ/gobuster#readme) | probe | Brute-forces directories, DNS names and virtual hosts | [README](https://github.com/OJ/gobuster#readme) |
 | [ffuf](https://github.com/ffuf/ffuf/wiki) | probe | Fast web fuzzer for paths, parameters and headers | [Wiki](https://github.com/ffuf/ffuf/wiki) |
+| [WPScan](https://github.com/wpscanteam/wpscan) | probe | Black box WordPress vulnerability scanner — vulnerability lookups need a free wpscan.com API token | [README](https://github.com/wpscanteam/wpscan) |
 | [HackRF Tools](https://hackrf.readthedocs.io/) | probe | Command-line interface and diagnostics for HackRF radios | [Docs](https://hackrf.readthedocs.io/) |
 | [Gqrx](https://gqrx.dk/doc) | probe | Software-defined radio receiver with a waterfall display | [Docs](https://gqrx.dk/doc) |
 | [GNU Radio Companion](https://www.gnuradio.org/) | probe | Flow-graph signal processing toolkit for SDR | [Project site](https://www.gnuradio.org/) · [wiki](https://wiki.gnuradio.org/) |
@@ -130,6 +131,7 @@ Building and running the AdaptixC2 teamserver on AnNIXion is covered in
 | [BloodHound CE](https://github.com/SpecterOps/BloodHound) | passive | Graphs Active Directory attack paths from collected session, ACL and membership data | [Repository](https://github.com/SpecterOps/BloodHound) |
 | [BloodHound.py](https://github.com/dirkjanm/BloodHound.py) | probe | Collects AD session, ACL and membership data for the BloodHound CE graph, over LDAP/SMB/Kerberos | [Repository](https://github.com/dirkjanm/BloodHound.py) |
 | [AzureHound](https://github.com/SpecterOps/AzureHound) | probe | Collects Entra ID roles, groups and app data for the BloodHound CE graph, over the Graph API | [Repository](https://github.com/SpecterOps/AzureHound) |
+| [Evil-WinRM](https://github.com/Hackplayers/evil-winrm) | offensive | Interactive pseudo-shell over WinRM for an already-valid credential or hash | [Repository](https://github.com/Hackplayers/evil-winrm) |
 
 Each script is on `PATH` as `impacket-<tool>`, so `impacket-<Tab>` lists them.
 
@@ -174,6 +176,7 @@ the machine. Launching and proxy behaviour is in [usage](usage.md).
 | [Filelight](https://docs.kde.org/?application=filelight) | Disk usage, drawn as concentric rings | [Handbook](https://docs.kde.org/?application=filelight) |
 | [KWallet Manager](https://docs.kde.org/?application=kwalletmanager) | Credential store, unlocked at login | [Handbook](https://docs.kde.org/?application=kwalletmanager) |
 | [Kleopatra](https://docs.kde.org/?application=kleopatra) | OpenPGP and X.509 certificate management | [Handbook](https://docs.kde.org/?application=kleopatra) |
+| [FreeRDP](https://github.com/FreeRDP/FreeRDP) | `xfreerdp` — RDP client into a target's Windows hosts | [Repository](https://github.com/FreeRDP/FreeRDP) |
 | [System Settings](https://userbase.kde.org/System_Settings) | Plasma configuration | [UserBase](https://userbase.kde.org/System_Settings) |
 | [VSCodium](https://code.visualstudio.com/docs) | Code editor, telemetry-free VS Code build | [VS Code docs](https://code.visualstudio.com/docs) |
 | [QGit](https://github.com/tibirna/qgit) | Git GUI, provider-agnostic | [README](https://github.com/tibirna/qgit) |
@@ -223,7 +226,7 @@ get worked examples in [tools.md](tools.md).
 | [GitHub CLI](https://cli.github.com/manual/) | `gh` — pull requests, issues and releases from the shell | [Manual](https://cli.github.com/manual/) |
 | [act](https://nektosact.com/) | Runs GitHub Actions workflows locally | [Docs](https://nektosact.com/) |
 | [any-nix-shell](https://github.com/haslersn/any-nix-shell#readme) | Keeps zsh as the shell inside `nix-shell` | [README](https://github.com/haslersn/any-nix-shell#readme) |
-| [Python 3](https://www.python.org/doc/) | Interpreter plus `pip`; the `serve` alias runs `http.server` | [Docs](https://www.python.org/doc/) |
+| [Python 3](https://www.python.org/doc/) | Interpreter plus `pip`, with `requests`, `beautifulsoup4`, `lxml`, `pwntools`, `scapy`, `paramiko`, `pycryptodome` and `dnspython` preinstalled; the `serve` alias runs `http.server` | [Docs](https://www.python.org/doc/) |
 | [PowerShell](https://learn.microsoft.com/powershell/scripting/overview) | `pwsh` — the shell Windows tooling is written in; also a Development menu entry | [Docs](https://learn.microsoft.com/powershell/scripting/overview) |
 
 ---

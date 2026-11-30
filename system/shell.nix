@@ -10,6 +10,24 @@ let
   theme = (pkgs.formats.json { }).generate "oh-my-posh.json" (import ../home/shell/omp-theme.nix);
 
   init = shell: ''eval "$(${lib.getExe pkgs.oh-my-posh} init ${shell} --config ${theme})"'';
+
+  # A standard offensive/OSINT library set, so scripts reach for these
+  # without a per-engagement `pip install`. Kept on the default interpreter
+  # (3.13, not 3.14) so it matches every other package in the closure that
+  # builds against `python3Packages` — a second interpreter version would
+  # mean a second, incompatible site-packages tree.
+  python3' = pkgs.python3.withPackages (
+    ps: with ps; [
+      requests
+      beautifulsoup4
+      lxml
+      pwntools
+      scapy
+      paramiko
+      pycryptodome
+      dnspython
+    ]
+  );
 in
 
 {
@@ -25,7 +43,7 @@ in
     jq
     inetutils
     lftp
-    python3
+    python3'
     ripgrep
   ];
 
