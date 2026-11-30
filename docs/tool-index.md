@@ -176,6 +176,7 @@ the machine. Launching and proxy behaviour is in [usage](usage.md).
 | [Filelight](https://docs.kde.org/?application=filelight) | Disk usage, drawn as concentric rings | [Handbook](https://docs.kde.org/?application=filelight) |
 | [KWallet Manager](https://docs.kde.org/?application=kwalletmanager) | Credential store, unlocked at login | [Handbook](https://docs.kde.org/?application=kwalletmanager) |
 | [Kleopatra](https://docs.kde.org/?application=kleopatra) | OpenPGP and X.509 certificate management | [Handbook](https://docs.kde.org/?application=kleopatra) |
+| [FreeRDP](https://github.com/FreeRDP/FreeRDP) | `xfreerdp` — RDP client into a target's Windows hosts | [Repository](https://github.com/FreeRDP/FreeRDP) |
 | [System Settings](https://userbase.kde.org/System_Settings) | Plasma configuration | [UserBase](https://userbase.kde.org/System_Settings) |
 | [VSCodium](https://code.visualstudio.com/docs) | Code editor, telemetry-free VS Code build | [VS Code docs](https://code.visualstudio.com/docs) |
 | [QGit](https://github.com/tibirna/qgit) | Git GUI, provider-agnostic | [README](https://github.com/tibirna/qgit) |
