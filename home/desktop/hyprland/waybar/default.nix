@@ -10,6 +10,7 @@
 }:
 let
   primaryOutput = config.annixion.desktop.hyprland.waybar.primaryOutput;
+  extraOutputs = config.annixion.desktop.hyprland.waybar.extraOutputs;
   keyboardName = config.annixion.desktop.hyprland.waybar.keyboardName;
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
   compositing = osConfig.annixion.desktop.compositing;
@@ -25,7 +26,7 @@ let
   audioModule = import ./modules/audio.nix;
   mprisModule = import ./modules/mpris.nix;
   connectionsModule = import ./modules/connections.nix;
-  networkInfoModule = import ./modules/network-info.nix;
+  networkInfoModule = import ./modules/network-info.nix null;
   batteryModule = import ./modules/battery.nix;
   languageModule = lib.recursiveUpdate (import ./modules/language.nix) (
     lib.optionalAttrs (keyboardName != null) {
@@ -46,6 +47,23 @@ let
     "hyprland/workspaces"
     "idle_inhibitor"
   ];
+
+  mkExtraIpBar = output: {
+    name = "centralBar-${output}";
+    value = lib.mkDefault (
+      centerModules
+      // import ./modules/network-info.nix output
+      // {
+        layer = "top";
+        height = 42;
+        spacing = 6;
+        output = output;
+        modules-left = [ "custom/network-info-${output}" ];
+        modules-center = centerModulesOrder;
+      }
+    );
+  };
+  extraIpBars = lib.listToAttrs (map mkExtraIpBar extraOutputs);
 in
 
 {
@@ -62,6 +80,30 @@ in
       there's no agnostic default here — left unset, mainBar is shown on
       every output and centralBar is disabled. Set this in user/home.nix
       once you know your panel's name (`hyprctl monitors`).
+    '';
+  };
+
+  options.annixion.desktop.hyprland.waybar.extraOutputs = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    example = [
+      "DP-5"
+      "DP-6"
+    ];
+    description = ''
+      Extra output connector names (`hyprctl monitors`) that should each get
+      their own independent IP pill with its own click-cycle state, instead
+      of the plain centralBar every other output gets.
+
+      Waybar doesn't tell a custom module's exec/on-click subprocess which
+      output its bar is running on, so one module definition shared across
+      outputs can't tell its copies apart — clicking any one screen's pill
+      would cycle every screen's pill together. Each name listed here gets
+      its own dedicated bar and its own custom/network-info-<name> module
+      instead, baked with a distinct state-file suffix at build time.
+
+      Hardware-specific, so left empty here — set it in user/home.nix once
+      you know your monitors' connector names.
     '';
   };
 
@@ -85,15 +127,13 @@ in
     home.packages = [
       pkgs.pavucontrol
       pkgs.jq
+      pkgs.wl-clipboard
     ];
 
     # Backs the mpris module below: "playerctld" (its default `player`)
-    # always tracks whichever MPRIS player last changed state.
     services.playerctld.enable = true;
 
-    # Blur-behind for the same glass look as the windows (workspace.nix),
-    # so the translucent capsules (tokens/*.css, @surface_glass) actually
-    # show wallpaper through them instead of just a flat dim colour.
+    # Blur-behind for the same glass look as the windows (workspace.nix)
     wayland.windowManager.hyprland.settings.layerrule = lib.optionals compositing [
       {
         name = "waybar-blur";
@@ -107,61 +147,60 @@ in
       enable = lib.mkDefault true;
       systemd.enable = lib.mkDefault true;
 
-      settings.centralBar = lib.mkIf (primaryOutput != null) (
-        lib.mkDefault (
+      settings = extraIpBars // {
+        centralBar = lib.mkIf (primaryOutput != null) (
+          lib.mkDefault (
+            centerModules
+            // {
+              layer = "top";
+              height = 42;
+              spacing = 6;
+              output = [ "!${primaryOutput}" ] ++ map (o: "!${o}") extraOutputs ++ [ "*" ];
+
+              modules-center = centerModulesOrder;
+            }
+          )
+        );
+
+        mainBar = lib.mkDefault (
           centerModules
+          // groupsModule
+          // distroModule
+          // storageModule
+          // systemModule
+          // audioModule
+          // mprisModule
+          // connectionsModule
+          // networkInfoModule
+          // batteryModule
+          // languageModule
+          // clockModule
+          // trayNotifModule
           // {
             layer = "top";
             height = 42;
             spacing = 6;
-            output = [
-              "!${primaryOutput}"
-              "*"
+
+            modules-left = [
+              "group/distro-group"
+              "group/storage"
+              "group/system"
+              "group/connections"
+              "custom/network-info"
             ];
-
             modules-center = centerModulesOrder;
+            modules-right = [
+              "mpris"
+              "group/audio"
+              "battery"
+              "hyprland/language"
+              "clock"
+              "group/tray-group"
+            ];
           }
-        )
-      );
-
-      settings.mainBar = lib.mkDefault (
-        centerModules
-        // groupsModule
-        // distroModule
-        // storageModule
-        // systemModule
-        // audioModule
-        // mprisModule
-        // connectionsModule
-        // networkInfoModule
-        // batteryModule
-        // languageModule
-        // clockModule
-        // trayNotifModule
-        // {
-          layer = "top";
-          height = 42;
-          spacing = 6;
-
-          modules-left = [
-            "group/distro-group"
-            "group/storage"
-            "group/system"
-            "group/connections"
-            "custom/network-info"
-          ];
-          modules-center = centerModulesOrder;
-          modules-right = [
-            "mpris"
-            "group/audio"
-            "battery"
-            "hyprland/language"
-            "clock"
-            "group/tray-group"
-          ];
-        }
-        // lib.optionalAttrs (primaryOutput != null) { output = primaryOutput; }
-      );
+          // lib.optionalAttrs (primaryOutput != null) { output = primaryOutput; }
+        );
+      };
 
       style = lib.mkDefault (
         annixionCssPrelude
