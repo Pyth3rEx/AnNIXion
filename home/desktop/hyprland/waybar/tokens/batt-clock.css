@@ -40,6 +40,10 @@
   color: @text;
 }
 
-#mpris.paused {
+#mpris.playing {
   color: @passive;
+}
+
+#mpris.paused {
+  color: @offensive;
 }

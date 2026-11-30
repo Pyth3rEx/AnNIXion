@@ -2,9 +2,9 @@
   "custom/offensive-mode" = {
     exec = ''
       if systemctl is-active --quiet annixion-offensive.service; then
-        printf '{"text":"󰐼","class":"activated","tooltip":"Offensive networking: armed"}'
+        printf '{"text":"󰞇","class":"activated","tooltip":"Offensive networking: armed"}'
       else
-        printf '{"text":"󰻁","class":"deactivated","tooltip":"Offensive networking: safe"}'
+        printf '{"text":"󰒘","class":"deactivated","tooltip":"Offensive networking: safe"}'
       fi
     '';
     return-type = "json";
