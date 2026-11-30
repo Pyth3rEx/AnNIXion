@@ -80,6 +80,11 @@ it is OpenGL-through-llvmpipe or nothing. It also dropped the D-Bus method that
 used to suspend compositing live, so this setting only takes effect on
 `rebuild` and a fresh session.
 
+The same option gates blur, shadows and animations on the Hyprland session,
+where it needs a `rebuild` and then `hyprctl reload` rather than a fresh
+session. The rest of that session's settings — keybinds, bar outputs, the
+palette — are covered in [docs/hyprland.md](hyprland.md).
+
 ---
 
 ## Offensive networking
