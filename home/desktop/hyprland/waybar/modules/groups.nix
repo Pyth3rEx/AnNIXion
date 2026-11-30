@@ -49,7 +49,7 @@
     };
     modules = [
       "custom/network"
-      "network#wired"
+      "custom/network-wired"
       "network#wifi"
       "bluetooth"
     ];

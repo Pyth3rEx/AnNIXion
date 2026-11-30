@@ -4,7 +4,7 @@
 #battery.charging,
 #power-profiles-daemon.power-saver,
 #network.wifi,
-#network.wired {
+#custom-network-wired.ethernet {
   color: @passive;
 }
 
@@ -17,12 +17,14 @@
 #custom-tray-arrow.notification,
 #custom-tray-arrow.dnd-notification,
 #custom-tray-arrow.inhibited-notification,
-#network.linked {
+#network.linked,
+#custom-network-wired.linked {
   color: @probe;
 }
 
 #network.disabled,
 #network.disconnected,
+#custom-network-wired.disconnected,
 #cpu.critical,
 #disk.critical,
 #memory.critical,
