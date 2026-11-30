@@ -1,6 +1,6 @@
 # Packages — AnNIXion 0.5.1
 
-`2026-11-23 18:13 UTC` · 2253 packages in the installed closure · 2701 store paths · 25.53 GiB
+`2026-11-30 19:17 UTC` · 2253 packages in the installed closure · 2701 store paths · 25.53 GiB
 
 [← index](README.md) · [CVEs](cves.md) · [apps](apps.md)
 
@@ -69,7 +69,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `audit` | `4.2.1` | GNU General Public License v2.0 or later | [@LordGrimmauld](https://github.com/LordGrimmauld) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) |  |  |
 | `aurorae` | `6.6.6` | *unresolved* | *unresolved* |  |  |
 | `autopsy` | `4.22.1` | Apache License 2.0, IBM Public License v1.0, GNU Lesser General Public License v3.0 only, GNU Lesser General Public License v2.1 only, zlib License, Do What The F*ck You Want To Public License, BSD 3-clause "New" or "Revised" License, Creative Commons Attribution 3.0, MIT License, GNU General Public License v2.0 only | [@zebreus](https://github.com/zebreus) |  |  |
-| `avahi` | `0.8` | GNU Library General Public License v2 or later | **none** | 2 |  |
+| `avahi` | `0.8` | GNU Library General Public License v2 or later | **none** | 4 |  |
 | `aws-c-auth` | `1.0.0` | Apache License 2.0 | [@r-burns](https://github.com/r-burns) |  |  |
 | `aws-c-cal` | `1.0.0` | Apache License 2.0 | **none** |  |  |
 | `aws-c-common` | `1.0.0` | Apache License 2.0 | [@r-burns](https://github.com/r-burns) |  |  |
@@ -298,8 +298,8 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `fdk-aac` | `2.0.3` | *unresolved* | *unresolved* |  |  |
 | `feedbroreader-4.16.3` | `` | *unresolved* | *unresolved* |  |  |
 | `ffado` | `2.4.9` | GNU General Public License v3.0 | [@michojel](https://github.com/michojel) |  |  |
-| `ffmpeg` | `7.1.5` | GNU Lesser General Public License v2.1 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v3.0 or later, GNU General Public License v3.0 or later | [@Atemu](https://github.com/Atemu) [@jopejoe1](https://github.com/jopejoe1) [@emilazy](https://github.com/emilazy) | 298 |  |
-| `ffmpeg` | `8.1.3` | GNU Lesser General Public License v2.1 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v3.0 or later, GNU General Public License v3.0 or later | [@Atemu](https://github.com/Atemu) [@jopejoe1](https://github.com/jopejoe1) [@emilazy](https://github.com/emilazy) | 298 |  |
+| `ffmpeg` | `7.1.5` | GNU Lesser General Public License v2.1 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v3.0 or later, GNU General Public License v3.0 or later | [@Atemu](https://github.com/Atemu) [@jopejoe1](https://github.com/jopejoe1) [@emilazy](https://github.com/emilazy) | 392 |  |
+| `ffmpeg` | `8.1.3` | GNU Lesser General Public License v2.1 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v3.0 or later, GNU General Public License v3.0 or later | [@Atemu](https://github.com/Atemu) [@jopejoe1](https://github.com/jopejoe1) [@emilazy](https://github.com/emilazy) | 392 |  |
 | `ffmpeg-headless` | `8.1.3` | GNU Lesser General Public License v2.1 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v3.0 or later, GNU General Public License v3.0 or later | [@Atemu](https://github.com/Atemu) [@jopejoe1](https://github.com/jopejoe1) [@emilazy](https://github.com/emilazy) |  |  |
 | `fftw-double` | `3.3.11` | *unresolved* | *unresolved* |  |  |
 | `fftw-single` | `3.3.11` | *unresolved* | *unresolved* |  |  |
@@ -369,7 +369,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `gle` | `3.1.2` | GNU General Public License v2.0 | [@7c6f434c](https://github.com/7c6f434c) |  |  |
 | `glib` | `2.88.3` | GNU Lesser General Public License v2.1 or later | [@7c6f434c](https://github.com/7c6f434c) [@bobby285271](https://github.com/bobby285271) [@jtojnar](https://github.com/jtojnar) [@nekowinston](https://github.com/nekowinston) [@theCapypara](https://github.com/theCapypara) [@thunze](https://github.com/thunze) | 1 |  |
 | `glib-networking` | `2.80.1` | GNU Lesser General Public License v2.1 or later | [@bobby285271](https://github.com/bobby285271) [@jtojnar](https://github.com/jtojnar) [@nekowinston](https://github.com/nekowinston) [@theCapypara](https://github.com/theCapypara) [@thunze](https://github.com/thunze) |  |  |
-| `glibc` | `2.42-103` | GNU Library General Public License v2 or later | [@Ma27](https://github.com/Ma27) [@ConnorBaker](https://github.com/ConnorBaker) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 33 |  |
+| `glibc` | `2.42-103` | GNU Library General Public License v2 or later | [@Ma27](https://github.com/Ma27) [@ConnorBaker](https://github.com/ConnorBaker) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 36 |  |
 | `glibc-iconv-2.42` | `` | *unresolved* | *unresolved* |  |  |
 | `glibc-locales` | `2.42-103` | *unresolved* | *unresolved* |  |  |
 | `glibmm` | `2.66.8` | GNU Library General Public License v2 or later | [@7c6f434c](https://github.com/7c6f434c) |  |  |
@@ -929,7 +929,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `libqmi` | `1.38.0` | GNU Library General Public License v2 or later, GNU General Public License v2.0 or later | [@jtojnar](https://github.com/jtojnar) [@Hythera](https://github.com/Hythera) [@hesiod](https://github.com/hesiod) |  |  |
 | `libqrtr-glib` | `1.2.2` | GNU Library General Public License v2 or later | [@jtojnar](https://github.com/jtojnar) [@Hythera](https://github.com/Hythera) [@hesiod](https://github.com/hesiod) |  |  |
 | `libraqm` | `0.10.5` | MIT License | [@sifmelcara](https://github.com/sifmelcara) |  |  |
-| `libraw` | `0.22.1` | Common Development and Distribution License 1.0, GNU Library General Public License v2 or later | **none** | 6 |  |
+| `libraw` | `0.22.1` | Common Development and Distribution License 1.0, GNU Library General Public License v2 or later | **none** | 7 |  |
 | `libraw1394` | `2.1.2` | GNU Lesser General Public License v2.1 or later | **none** |  |  |
 | `libressl` | `4.2.3` | Public Domain, BSD 4-clause "Original" or "Old" License, BSD Zero Clause License, BSD 3-clause "New" or "Revised" License, GNU General Public License v3.0, ISC License, OpenSSL License | [@thoughtpolice](https://github.com/thoughtpolice) [@fpletz](https://github.com/fpletz) [@ruuda](https://github.com/ruuda) | 4 |  |
 | `librist` | `0.2.11` | BSD 2-clause "Simplified" License, MIT License, ISC License | [@raphaelr](https://github.com/raphaelr) |  |  |
@@ -1030,7 +1030,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `lilv` | `0.26.4` | MIT License | **none** |  |  |
 | `limesuite` | `23.11.0` | Apache License 2.0 | [@markuskowa](https://github.com/markuskowa) |  |  |
 | `link` | `` | *unresolved* | *unresolved* |  |  |
-| `linux` | `6.18.63` | GNU General Public License v2.0 only | [@thoughtpolice](https://github.com/thoughtpolice) [@alyssais](https://github.com/alyssais) [@K900](https://github.com/K900) [@Ma27](https://github.com/Ma27) [@zowoq](https://github.com/zowoq) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 268 |  |
+| `linux` | `6.18.63` | GNU General Public License v2.0 only | [@thoughtpolice](https://github.com/thoughtpolice) [@alyssais](https://github.com/alyssais) [@K900](https://github.com/K900) [@Ma27](https://github.com/Ma27) [@zowoq](https://github.com/zowoq) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 528 |  |
 | `linux-6.18.63-modules` | `` | *unresolved* | *unresolved* |  |  |
 | `linux-headers` | `6.18.7` | *unresolved* | *unresolved* |  |  |
 | `linux-pam` | `1.7.2` | BSD 3-clause "New" or "Revised" License | **none** |  |  |
@@ -1207,7 +1207,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `openssl` | `3.6.5` | Apache License 2.0 | [@thillux](https://github.com/thillux) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 13 |  |
 | `openssl` | `4.0.3` | Apache License 2.0 | [@thillux](https://github.com/thillux) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 13 |  |
 | `openssl.conf` | `` | *unresolved* | *unresolved* |  |  |
-| `openvpn` | `2.6.23` | GNU General Public License v2.0 only | [@peterhoeg](https://github.com/peterhoeg) | 1 |  |
+| `openvpn` | `2.6.23` | GNU General Public License v2.0 only | [@peterhoeg](https://github.com/peterhoeg) | 3 |  |
 | `opusfile` | `0.12` | BSD 3-clause "New" or "Revised" License | [@Radvendii](https://github.com/Radvendii) |  |  |
 | `orc` | `0.4.41` | BSD 3-clause "New" or "Revised" License, BSD 2-clause "Simplified" License | **none** | 1 |  |
 | `ostree` | `2026.1` | GNU Library General Public License v2 or later | **none** |  |  |

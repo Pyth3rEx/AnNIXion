@@ -1,12 +1,12 @@
 # Security status — AnNIXion 0.5.1
 
-`2026-11-23 18:13 UTC` · coverage `full` · closure 2701 store paths, 25.53 GiB
+`2026-11-30 19:17 UTC` · coverage `full` · closure 2701 store paths, 25.53 GiB
 
 Generated. Do not edit by hand.
 
 | Page | Contents |
 |---|---|
-| [CVEs](cves.md) | 947 findings, **0 actionable**, across 111 packages |
+| [CVEs](cves.md) | 1309 findings, **0 actionable**, across 111 packages |
 | [Packages](packages.md) | 2253 in the installed closure |
 | [Applications](apps.md) | 328 declared in `systemPackages` |
 
@@ -17,9 +17,9 @@ Generated. Do not edit by hand.
 | **[Fix in nixpkgs](cves.md)** | 0 | 0 | 0 | 0 | 0 | **0** |
 | **[Fixed upstream](cves.md)** | 0 | 0 | 0 | 0 | 0 | **0** |
 | [No fix](cves.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| [Unclassified](cves.md) | 33 | 269 | 467 | 50 | 128 | 947 |
+| [Unclassified](cves.md) | 38 | 356 | 479 | 112 | 324 | 1309 |
 | [Not applicable](cves.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| Total | 33 | 269 | 467 | 50 | 128 | 947 |
+| Total | 38 | 356 | 479 | 112 | 324 | 1309 |
 
 ## Highest
 
