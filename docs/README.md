@@ -11,6 +11,7 @@ day-to-day operation.
 |---|---|
 | [Installation](installation.md) | Fresh install from ISO, install on existing NixOS, Hyper-V Enhanced Session, repository layout |
 | [Usage](usage.md) | The `annixion-*` commands, browser profiles, Burp interception, VPN enforcement, override examples |
+| [Hyprland desktop](hyprland.md) | The Hyprland session: keybinds, the waybar modules, the Vicinae launcher, lock and idle, and the per-machine settings |
 | [AdaptixC2](adaptixc2.md) | Building and running the dockerised teamserver + extenders and the native client on AnNIXion |
 | [SysReptor](sysreptor.md) | Standing up the local reporting platform, its secrets and backups, and the `reptor` API client |
 | [Terminal session recording](tlog.md) | `tlog-engagement`, the opt-in recorder, `--log-input` and what it risks, pushing a session into SysReptor |

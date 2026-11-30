@@ -7,6 +7,16 @@ and how Burp interception and VPN enforcement are set up and overridden.
 
 ---
 
+## Desktop sessions
+
+Two are offered at the login screen: KDE Plasma, which is still the default, and
+Hyprland. Everything below — the `annixion-*` commands, the browser profiles,
+Burp interception and VPN enforcement — behaves the same in either one. What
+differs is the chrome: keybinds, the status bar, the launcher and the lock
+screen. See [Hyprland desktop](hyprland.md) for that session's reference.
+
+---
+
 ## Commands
 
 The commands AnNIXion adds itself are prefixed `annixion-`, so `annixion-<Tab>`

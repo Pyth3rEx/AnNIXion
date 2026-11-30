@@ -100,6 +100,7 @@ AnNIXion is an advanced distribution. The documentation assumes working knowledg
 |---|---|
 | [Installation](docs/installation.md) | Prerequisites, deployment, and Hyper-V Enhanced Session |
 | [Usage](docs/usage.md) | `annixion-*` commands, browser profiles, Burp, and VPN setup |
+| [Hyprland desktop](docs/hyprland.md) | Keybinds, the waybar modules, the launcher, and lock and idle |
 | [SysReptor](docs/sysreptor.md) | The self-hosted reporting platform, its report designs, and the `reptor` client |
 | [AdaptixC2](docs/adaptixc2.md) | Building and running the C2 teamserver and its native operator client |
 | [Session recording](docs/tlog.md) | `tlog-engagement` — opt-in terminal capture, pushed into SysReptor as evidence |
