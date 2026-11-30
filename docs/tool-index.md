@@ -54,6 +54,7 @@ or `home/`.
 | [WhatWeb](https://github.com/urbanadventurer/WhatWeb/wiki) | probe | Web server and technology fingerprinting | [Wiki](https://github.com/urbanadventurer/WhatWeb/wiki) |
 | [Gobuster](https://github.com/OJ/gobuster#readme) | probe | Brute-forces directories, DNS names and virtual hosts | [README](https://github.com/OJ/gobuster#readme) |
 | [ffuf](https://github.com/ffuf/ffuf/wiki) | probe | Fast web fuzzer for paths, parameters and headers | [Wiki](https://github.com/ffuf/ffuf/wiki) |
+| [WPScan](https://github.com/wpscanteam/wpscan) | probe | Black box WordPress vulnerability scanner — vulnerability lookups need a free wpscan.com API token | [README](https://github.com/wpscanteam/wpscan) |
 | [HackRF Tools](https://hackrf.readthedocs.io/) | probe | Command-line interface and diagnostics for HackRF radios | [Docs](https://hackrf.readthedocs.io/) |
 | [Gqrx](https://gqrx.dk/doc) | probe | Software-defined radio receiver with a waterfall display | [Docs](https://gqrx.dk/doc) |
 | [GNU Radio Companion](https://www.gnuradio.org/) | probe | Flow-graph signal processing toolkit for SDR | [Project site](https://www.gnuradio.org/) · [wiki](https://wiki.gnuradio.org/) |
