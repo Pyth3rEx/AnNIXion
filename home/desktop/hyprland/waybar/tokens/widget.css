@@ -66,6 +66,7 @@
 }
 
 #custom-network,
+#custom-network-wired,
 #bluetooth,
 #network {
   min-width: 32px;

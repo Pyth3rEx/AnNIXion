@@ -18,18 +18,32 @@
     tooltip-format-disconnected = "No Connection";
     tooltip-format-disabled = "Wi-Fi is OFF";
     tooltip-format-wifi = "󱄙  {essid} ({signalStrength}%)\n\n󰐻  Freq: {frequency}GHz\n  {bandwidthDownBytes}   {bandwidthUpBytes}";
-    on-click = "nm-connection-editor";
+    # nm-connection-editor only lists saved profiles, not a live scan — nmtui's
+    on-click = "konsole -e nmtui";
+    on-click-right = "nm-connection-editor";
     on-scroll-up = "nmcli radio wifi on";
     on-scroll-down = "nmcli radio wifi off";
   };
-  "network#wired" = {
-    interface = "en*";
-    format-ethernet = "󰌗";
-    format-linked = "󱘖";
-    format-disconnected = "󰈂";
-    tooltip-format-ethernet = "󰈀  {ifname} (Connected)\n  {bandwidthDownBytes}   {bandwidthUpBytes}";
-    tooltip-format-linked = "󱘖 {ifname}: No IP Address";
-    tooltip-format-disconnected = "No Connection";
+  "custom/network-wired" = {
+    exec = ''
+      rows=$(nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | awk -F: '$2=="ethernet"')
+      active=$(printf '%s\n' "$rows" | awk -F: '$3=="connected"{print;exit}')
+      pending=$(printf '%s\n' "$rows" | awk -F: '$3 ~ /^connecting/{print;exit}')
+
+      if [ -n "$active" ]; then
+        dev=$(printf '%s' "$active" | cut -d: -f1)
+        ip=$(ip -4 -o addr show "$dev" scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
+        jq -nc --arg dev "$dev" --arg ip "''${ip:-no address}" \
+          '{text: "󰌗", class: "ethernet", tooltip: "\($dev) (\($ip))"}'
+      elif [ -n "$pending" ]; then
+        dev=$(printf '%s' "$pending" | cut -d: -f1)
+        jq -nc --arg dev "$dev" '{text: "󱘖", class: "linked", tooltip: "\($dev): negotiating"}'
+      else
+        printf '{"text":"󰈂","class":"disconnected","tooltip":"No ethernet link"}'
+      fi
+    '';
+    return-type = "json";
+    interval = 5;
     on-click = "nm-connection-editor";
   };
   bluetooth = {
