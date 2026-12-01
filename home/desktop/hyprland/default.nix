@@ -10,6 +10,7 @@
     ./workspace.nix
     ./binds.nix
     ./waybar
+    ./persona.nix
     ./vicinae.nix
     ./hyprlock.nix
     ./hypridle.nix

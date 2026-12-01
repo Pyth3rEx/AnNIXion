@@ -74,6 +74,7 @@ in
     ./apps/konsole.nix
     ./desktop/window-raise.nix
     ./desktop/wallpaper-switch.nix
+    ./desktop/hyprquickpaper.nix
     ./desktop/redteam-launch.nix
     ./desktop/panel-separator.nix
     ./desktop/seclists-explorer.nix

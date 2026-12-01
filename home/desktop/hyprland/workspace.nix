@@ -4,6 +4,7 @@
   config,
   osConfig,
   lib,
+  pkgs,
   annixionColors,
   ...
 }:
@@ -44,6 +45,7 @@ in
       "XCURSOR_SIZE,32"
       "HYPRCURSOR_THEME,Nordzy-cursors"
       "HYPRCURSOR_SIZE,32"
+      "QML2_IMPORT_PATH,${pkgs.qt6.qt5compat}/lib/qt-6/qml"
     ];
 
     # ── General ───────────────────────────────────────────────
@@ -95,4 +97,8 @@ in
       force_default_wallpaper = 0;
     };
   };
+
+  wayland.windowManager.hyprland.extraConfig = ''
+    source = ${config.home.homeDirectory}/.local/state/annixion-persona/hypr-accent.conf
+  '';
 }
