@@ -23,11 +23,25 @@ let
     version = "unstable-2026-12-01";
     inherit src;
     dontBuild = true;
+    nativeBuildInputs = [ pkgs.perl ];
     installPhase = ''
       runHook preInstall
       mkdir -p $out
       cp -r . $out/
       chmod +x "$out"/*.sh
+
+      # Per-monitor video wallpapers: upstream's commands.sh unconditionally
+      # pkills every mpvpaper process before starting a new one, making a
+      # video wallpaper a single, whole-desktop slot rather than a
+      # per-monitor one. Scope the kill to the monitor actually being set
+      # instead, so other screens' video wallpapers keep playing.
+      perl -i -0pe 's/# ALWAYS kill any running video wallpaper first\.\npkill mpvpaper 2>\/dev\/null\n\n//' "$out/commands.sh"
+      perl -i -pe 's/        mpvpaper -f -o "no-audio loop" "\$MONITOR" "\$WALLPAPER"/        pkill -f "mpvpaper .* \$MONITOR " 2>\/dev\/null\n        sleep 0.3\n        mpvpaper -f -o "no-audio loop" "\$MONITOR" "\$WALLPAPER"/' "$out/commands.sh"
+      grep -q 'pkill -f "mpvpaper .\* \$MONITOR "' "$out/commands.sh" || {
+        echo "hyprquickpaper: per-monitor mpvpaper patch did not apply -- upstream commands.sh changed, update the patch in home/desktop/hyprquickpaper.nix" >&2
+        exit 1
+      }
+
       # Nix generates its own config.json (see home.file below) -- the
       # upstream default would otherwise shadow it once this directory is
       # symlinked into place.
@@ -109,10 +123,13 @@ let
     border_color = "#${accent}";
     cache_batch_size = 20;
     stable_copy_path = "";
-    # Proof of concept: video files bypass custom_command entirely (upstream
-    # always routes them through mpvpaper, on whichever monitor is focused —
-    # same targeting as annixion-wallpaper-set-focused above) — not wired up
-    # for the persona pool, which stays static art only.
+    # Video files bypass custom_command entirely (upstream always routes
+    # them through mpvpaper, on whichever monitor is focused — same
+    # targeting as annixion-wallpaper-set-focused above) — not wired up for
+    # the persona pool, which stays static art only. The vendored
+    # commands.sh is patched (see hyprquickpaper derivation above) so each
+    # monitor's video plays independently instead of upstream's one
+    # whole-desktop slot.
     video_extensions = [
       "mp4"
       "webm"
