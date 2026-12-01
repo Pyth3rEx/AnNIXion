@@ -24,18 +24,18 @@ die() {
 
 usage() {
   cat <<'USAGE'
-usage: project-sync.sh sync  --content <node-id> [--status NAME] [--priority NAME]
-                             [--size NAME] [--only-if-status NAME[,NAME...]]
-                             [--only-if-empty]
+usage: project-sync.sh sync  --content <node-id> [--status NAME] [--type NAME]
+                             [--priority NAME] [--size NAME]
+                             [--only-if-status NAME[,NAME...]] [--only-if-empty]
        project-sync.sh sweep --from NAME --to NAME [--milestone TITLE]
 
-  --content         node ID of the issue or pull request
-  --status          status to set
-  --priority/--size single-select values to set
-  --only-if-status  only set the status when the item currently holds one of these
-  --only-if-empty   only set priority/size when they are still empty
-  --milestone       restrict a sweep to items on this milestone
-  -h, --help        show this help
+  --content              node ID of the issue or pull request
+  --status               status to set
+  --type/--priority/--size  single-select values to set
+  --only-if-status       only set the status when the item currently holds one of these
+  --only-if-empty        only set type/priority/size when they are still empty
+  --milestone            restrict a sweep to items on this milestone
+  -h, --help             show this help
 USAGE
 }
 
@@ -129,11 +129,12 @@ guard_allows() {
 
 # ── sync ──────────────────────────────────────────────────────────────────
 cmd_sync() {
-  local content="" status="" priority="" size="" guard="" only_if_empty=""
+  local content="" status="" type="" priority="" size="" guard="" only_if_empty=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --content)        content="$2"; shift 2 ;;
       --status)         status="$2"; shift 2 ;;
+      --type)           type="$2"; shift 2 ;;
       --priority)       priority="$2"; shift 2 ;;
       --size)           size="$2"; shift 2 ;;
       --only-if-status) guard="$2"; shift 2 ;;
@@ -156,7 +157,7 @@ cmd_sync() {
     fi
   fi
 
-  for pair in "Priority:$priority" "Size:$size"; do
+  for pair in "Type:$type" "Priority:$priority" "Size:$size"; do
     local field="${pair%%:*}" value="${pair#*:}"
     [ -n "$value" ] || continue
     if [ -n "$only_if_empty" ] && [ -n "$(current_value "$item" "$field")" ]; then
