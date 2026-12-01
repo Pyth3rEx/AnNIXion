@@ -26,4 +26,34 @@
     # (tiiuae/sbomnix#350); 1.10.0 degrades the repology enrichment instead.
     sbomnix = inputs.sbomnix.packages.${final.stdenv.hostPlatform.system}.sbomnix;
   })
+
+  (final: prev: {
+    # nixpkgs' thc-hydra never wires up FreeRDP, so hydra's rdp module
+    # reports "Compiled without FREERDP support" (#252). Re-run its own
+    # configure-dir detection with freerdp added, since the dirs are baked
+    # into `configure` by postPatch and an appended buildInputs alone won't
+    # reach them.
+    thc-hydra = prev.thc-hydra.overrideAttrs (
+      old:
+      let
+        buildInputs = old.buildInputs ++ [ final.freerdp ];
+        makeDirs =
+          output: subDir:
+          final.lib.concatStringsSep " " (
+            map (path: final.lib.getOutput output path + "/" + subDir) buildInputs
+          );
+      in
+      {
+        inherit buildInputs;
+        postPatch = ''
+          substituteInPlace configure \
+            --replace-fail '$LIBDIRS' "${makeDirs "lib" "lib"}" \
+            --replace-fail '$INCDIRS' "${makeDirs "dev" "include"}" \
+            --replace-fail "/usr/include/math.h" "${final.lib.getDev final.stdenv.cc.libc}/include/math.h" \
+            --replace-fail "libcurses.so" "libncurses.so" \
+            --replace-fail "-lcurses" "-lncurses"
+        '';
+      }
+    );
+  })
 ]
