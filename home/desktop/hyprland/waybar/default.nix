@@ -64,6 +64,21 @@ let
     );
   };
   extraIpBars = lib.listToAttrs (map mkExtraIpBar extraOutputs);
+
+  extraNetworkInfoStyle = lib.concatMapStrings (output: ''
+    #custom-network-info-${output} {
+      margin: 4px 5px;
+      padding: 6px 16px;
+      background-color: @surface_glass;
+      border-radius: 20px;
+      color: @text;
+      box-shadow:
+        inset 0 0 0 1px alpha(@text, 0.12),
+        inset 0 1px 0 alpha(@text, 0.32),
+        inset 0 2px 3px alpha(@text, 0.08),
+        inset 0 -1px 0 alpha(@ground, 0.6);
+    }
+  '') extraOutputs;
 in
 
 {
@@ -204,7 +219,7 @@ in
 
       style = lib.mkDefault (
         annixionCssPrelude
-        + "@define-color surface_glass alpha(@surface, 0.82);\n"
+        + "@define-color surface_glass alpha(@surface, 0.55);\n"
         + builtins.readFile ./tokens/state.css
         + builtins.readFile ./tokens/workspace.css
         + builtins.readFile ./tokens/widget.css
@@ -212,6 +227,7 @@ in
         + builtins.readFile ./tokens/slider.css
         + builtins.readFile ./tokens/glass.css
         + builtins.readFile ./style.css
+        + extraNetworkInfoStyle
       );
     };
   };

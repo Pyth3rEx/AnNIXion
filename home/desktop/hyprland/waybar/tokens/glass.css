@@ -1,9 +1,6 @@
 /* tokens/glass.css */
 
 /*======= GLASS PANES =======*/
-/* Every capsule gets the same restrained finish: a hairline sheen on top,
-   a faint inner shadow on the bottom, and a soft lift off the bar — just
-   enough glass to read as a distinct pane, not a gradient-heavy skeuomorph. */
 #distro-group,
 #power-profiles-daemon,
 #idle_inhibitor,
@@ -20,17 +17,13 @@
 #mpris,
 #workspaces {
   box-shadow:
-    inset 0 0 0 1px alpha(@text, 0.1),
-    inset 0 1px 0 alpha(@text, 0.16),
+    inset 0 0 0 1px alpha(@text, 0.12),
+    inset 0 1px 0 alpha(@text, 0.32),
+    inset 0 2px 3px alpha(@text, 0.08),
     inset 0 -1px 0 alpha(@ground, 0.6);
 }
 
 /*======= GLASS SEAMS =======*/
-/* A sliver of light immediately followed by a sliver of shadow — reads as
-   two panes meeting at an edge. box-shadow only, so it never nudges the
-   padding/box-model of the (already tight) buttons it sits between.
-   Applied to the first widget of each pair/run inside a capsule, never
-   the last, so groups keep one clean edge instead of a trailing seam. */
 #custom-distro,
 #custom-terminal,
 #custom-code,
