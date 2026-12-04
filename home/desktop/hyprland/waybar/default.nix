@@ -12,6 +12,7 @@ let
   primaryOutput = config.annixion.desktop.hyprland.waybar.primaryOutput;
   extraOutputs = config.annixion.desktop.hyprland.waybar.extraOutputs;
   keyboardName = config.annixion.desktop.hyprland.waybar.keyboardName;
+  keyboardFallbackName = config.annixion.desktop.hyprland.waybar.keyboardFallbackName;
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
   compositing = osConfig.annixion.desktop.compositing;
 
@@ -28,11 +29,12 @@ let
   connectionsModule = import ./modules/connections.nix;
   networkInfoModule = import ./modules/network-info.nix null;
   batteryModule = import ./modules/battery.nix;
-  languageModule = lib.recursiveUpdate (import ./modules/language.nix) (
-    lib.optionalAttrs (keyboardName != null) {
-      "hyprland/language".keyboard-name = keyboardName;
-    }
-  );
+  languageModule =
+    (import ./modules/language.nix {
+      inherit pkgs;
+      preferred = if keyboardName != null then keyboardName else "";
+      fallback = if keyboardFallbackName != null then keyboardFallbackName else "";
+    }).module;
   clockModule = import ./modules/clock.nix;
   trayNotifModule = import ./modules/tray-notif.nix;
 
@@ -125,16 +127,31 @@ in
   options.annixion.desktop.hyprland.waybar.keyboardName = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
-    example = "at-translated-set-2-keyboard";
+    example = "logitech-gaming-keyboard-g213-keyboard";
     description = ''
-      Device name (from `hyprctl devices -j`, under "keyboards") that the
-      hyprland/language widget should read the active layout from.
+      Preferred device name (from `hyprctl devices -j`, under "keyboards")
+      for the custom/language module (modules/language.nix) to read the
+      active layout from and switch on click.
 
       Hyprland reports every HID as a "keyboard" (power button, hotkey
-      rails, video-bus, …), so without this pinned, waybar's module can
-      land on one that throws a format error and permanently disables
-      itself. Hardware-specific, so left unset here — set it in
-      user/home.nix once you know your real keyboard's name.
+      rails, video-bus, …). Left unset here deliberately — this catalog
+      stays keyboard-agnostic (nothing hardcoded, so a fresh machine or a
+      CI run with no user/home.nix still resolves to whatever device
+      Hyprland itself flags "main"); pin your real keyboard's name in
+      user/home.nix once you know it.
+    '';
+  };
+
+  options.annixion.desktop.hyprland.waybar.keyboardFallbackName = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    example = "at-translated-set-2-keyboard";
+    description = ''
+      Second-choice device name, used when keyboardName above is set but
+      not currently connected — e.g. an external keyboard that isn't
+      always plugged in, falling back to the laptop's built-in one. Same
+      keyboard-agnostic reasoning as keyboardName: left unset here, set in
+      user/home.nix.
     '';
   };
 
@@ -208,7 +225,7 @@ in
               "mpris"
               "group/audio"
               "battery"
-              "hyprland/language"
+              "custom/language"
               "clock"
               "group/tray-group"
             ];
