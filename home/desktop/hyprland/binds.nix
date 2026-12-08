@@ -7,16 +7,16 @@
     "$launcher" = "vicinae toggle";
 
     bind = [
-      "$mod, 1, workspace, 1"
-      "$mod, 2, workspace, 2"
-      "$mod, 3, workspace, 3"
-      "$mod, 4, workspace, 4"
-      "$mod, 5, workspace, 5"
-      "$mod, 6, workspace, 6"
-      "$mod, 7, workspace, 7"
-      "$mod, 8, workspace, 8"
-      "$mod, 9, workspace, 9"
-      "$mod, 0, workspace, 10"
+      "$mod, 1, exec, hyprctl dispatch moveworkspacetomonitor \"1 current\" ; hyprctl dispatch workspace 1"
+      "$mod, 2, exec, hyprctl dispatch moveworkspacetomonitor \"2 current\" ; hyprctl dispatch workspace 2"
+      "$mod, 3, exec, hyprctl dispatch moveworkspacetomonitor \"3 current\" ; hyprctl dispatch workspace 3"
+      "$mod, 4, exec, hyprctl dispatch moveworkspacetomonitor \"4 current\" ; hyprctl dispatch workspace 4"
+      "$mod, 5, exec, hyprctl dispatch moveworkspacetomonitor \"5 current\" ; hyprctl dispatch workspace 5"
+      "$mod, 6, exec, hyprctl dispatch moveworkspacetomonitor \"6 current\" ; hyprctl dispatch workspace 6"
+      "$mod, 7, exec, hyprctl dispatch moveworkspacetomonitor \"7 current\" ; hyprctl dispatch workspace 7"
+      "$mod, 8, exec, hyprctl dispatch moveworkspacetomonitor \"8 current\" ; hyprctl dispatch workspace 8"
+      "$mod, 9, exec, hyprctl dispatch moveworkspacetomonitor \"9 current\" ; hyprctl dispatch workspace 9"
+      "$mod, 0, exec, hyprctl dispatch moveworkspacetomonitor \"10 current\" ; hyprctl dispatch workspace 10"
 
       "$mod SHIFT, 1, movetoworkspace, 1"
       "$mod SHIFT, 2, movetoworkspace, 2"

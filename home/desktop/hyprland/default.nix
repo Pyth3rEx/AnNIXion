@@ -9,6 +9,7 @@
     ./palette.nix
     ./workspace.nix
     ./binds.nix
+    ./displays.nix
     ./waybar
     ./persona.nix
     ./vicinae.nix
