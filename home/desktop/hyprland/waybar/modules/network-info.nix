@@ -1,11 +1,13 @@
 # Tunnel classification piggybacks on annixion-vpn-tunnels (system/vpn/cli/tunnels.nix)
 # instead of re-guessing interface types here — same source of truth the VPN
 # killswitch and the shell banner (home/shell/default.nix's annixion-tunnels) use
-outputSuffix:
+#
 let
-  moduleName =
-    if outputSuffix == null then "custom/network-info" else "custom/network-info-${outputSuffix}";
-  idxSuffix = if outputSuffix == null then "" else "-${outputSuffix}";
+  moduleName = "custom/network-info";
+  idxSuffixSh = ''
+    idx_suffix=""
+    [ -n "''${ANNIXION_WAYBAR_OUTPUT:-}" ] && idx_suffix="-$ANNIXION_WAYBAR_OUTPUT"
+  '';
   icon = "󰩟";
   addrRowsAwk = ''
     addr_rows=$(ip -4 addr show scope global 2>/dev/null | awk -v tunnels="$tunnels" '
@@ -65,7 +67,8 @@ in
       # displayed address; idx 0 (no clicks yet, or a stale/garbage file)
       # falls back to the smart-default pick. One extra slot (count, i.e.
       # one past the last address) is the minimized icon-only state.
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx${idxSuffix}"
+      ${idxSuffixSh}
+      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
       idx=$(cat "$idx_file" 2>/dev/null)
       if [ -z "$idx" ]; then
         idx=0
@@ -99,7 +102,8 @@ in
     interval = 30;
     signal = 9;
     on-click = ''
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx${idxSuffix}"
+      ${idxSuffixSh}
+      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
       idx=$(cat "$idx_file" 2>/dev/null)
       if [ -z "$idx" ]; then
         idx=0
@@ -117,7 +121,8 @@ in
       count=$(printf '%s\n' "$addr_rows" | grep -c .)
       [ "$count" -eq 0 ] && exit 0
 
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx${idxSuffix}"
+      ${idxSuffixSh}
+      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
       idx=$(cat "$idx_file" 2>/dev/null)
       if [ -z "$idx" ]; then
         idx=0

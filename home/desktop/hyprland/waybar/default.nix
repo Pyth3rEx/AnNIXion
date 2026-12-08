@@ -9,8 +9,6 @@
   ...
 }:
 let
-  primaryOutput = config.annixion.desktop.hyprland.waybar.primaryOutput;
-  extraOutputs = config.annixion.desktop.hyprland.waybar.extraOutputs;
   keyboardName = config.annixion.desktop.hyprland.waybar.keyboardName;
   keyboardFallbackName = config.annixion.desktop.hyprland.waybar.keyboardFallbackName;
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
@@ -27,7 +25,7 @@ let
   audioModule = import ./modules/audio.nix;
   mprisModule = import ./modules/mpris.nix;
   connectionsModule = import ./modules/connections.nix;
-  networkInfoModule = import ./modules/network-info.nix null;
+  networkInfoModule = import ./modules/network-info.nix;
   batteryModule = import ./modules/battery.nix;
   languageModule =
     (import ./modules/language.nix {
@@ -50,80 +48,10 @@ let
     "idle_inhibitor"
   ];
 
-  mkExtraIpBar = output: {
-    name = "centralBar-${output}";
-    value = lib.mkDefault (
-      centerModules
-      // import ./modules/network-info.nix output
-      // {
-        layer = "top";
-        height = 42;
-        spacing = 6;
-        inherit output;
-        modules-left = [ "custom/network-info-${output}" ];
-        modules-center = centerModulesOrder;
-      }
-    );
-  };
-  extraIpBars = lib.listToAttrs (map mkExtraIpBar extraOutputs);
-
-  extraNetworkInfoStyle = lib.concatMapStrings (output: ''
-    #custom-network-info-${output} {
-      margin: 4px 5px;
-      padding: 6px 16px;
-      background-color: @surface_glass;
-      border-radius: 20px;
-      color: @text;
-      box-shadow:
-        inset 0 0 0 1px alpha(@text, 0.12),
-        inset 0 1px 0 alpha(@text, 0.32),
-        inset 0 2px 3px alpha(@text, 0.08),
-        inset 0 -1px 0 alpha(@ground, 0.6);
-    }
-  '') extraOutputs;
+  launcher = import ./launcher.nix { inherit pkgs; };
 in
 
 {
-  options.annixion.desktop.hyprland.waybar.primaryOutput = lib.mkOption {
-    type = lib.types.nullOr lib.types.str;
-    default = null;
-    example = "eDP-1";
-    description = ''
-      Connector name of the output that gets the full waybar (launchers,
-      tray, clock, …). Every other connected output falls back to
-      centralBar, the lightweight workspaces/idle/power-only bar.
-
-      Hyprland connector names (eDP-1, DP-5, …) are hardware-specific, so
-      there's no agnostic default here — left unset, mainBar is shown on
-      every output and centralBar is disabled. Set this in user/home.nix
-      once you know your panel's name (`hyprctl monitors`).
-    '';
-  };
-
-  options.annixion.desktop.hyprland.waybar.extraOutputs = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    default = [ ];
-    example = [
-      "DP-5"
-      "DP-6"
-    ];
-    description = ''
-      Extra output connector names (`hyprctl monitors`) that should each get
-      their own independent IP pill with its own click-cycle state, instead
-      of the plain centralBar every other output gets.
-
-      Waybar doesn't tell a custom module's exec/on-click subprocess which
-      output its bar is running on, so one module definition shared across
-      outputs can't tell its copies apart — clicking any one screen's pill
-      would cycle every screen's pill together. Each name listed here gets
-      its own dedicated bar and its own custom/network-info-<name> module
-      instead, baked with a distinct state-file suffix at build time.
-
-      Hardware-specific, so left empty here — set it in user/home.nix once
-      you know your monitors' connector names.
-    '';
-  };
-
   options.annixion.desktop.hyprland.waybar.keyboardName = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
@@ -160,6 +88,7 @@ in
       pkgs.pavucontrol
       pkgs.jq
       pkgs.wl-clipboard
+      launcher
     ];
 
     # Backs the mpris module below: "playerctld" (its default `player`)
@@ -177,21 +106,20 @@ in
 
     programs.waybar = {
       enable = lib.mkDefault true;
-      systemd.enable = lib.mkDefault true;
+      systemd.enable = false;
 
-      settings = extraIpBars // {
-        centralBar = lib.mkIf (primaryOutput != null) (
-          lib.mkDefault (
-            centerModules
-            // {
-              layer = "top";
-              height = 42;
-              spacing = 6;
-              output = [ "!${primaryOutput}" ] ++ map (o: "!${o}") extraOutputs ++ [ "*" ];
-
-              modules-center = centerModulesOrder;
-            }
-          )
+      settings = {
+        centralBar = lib.mkDefault (
+          centerModules
+          // networkInfoModule
+          // {
+            name = "centralBar";
+            layer = "top";
+            height = 42;
+            spacing = 6;
+            modules-left = [ "custom/network-info" ];
+            modules-center = centerModulesOrder;
+          }
         );
 
         mainBar = lib.mkDefault (
@@ -209,6 +137,7 @@ in
           // clockModule
           // trayNotifModule
           // {
+            name = "mainBar";
             layer = "top";
             height = 42;
             spacing = 6;
@@ -230,7 +159,6 @@ in
               "group/tray-group"
             ];
           }
-          // lib.optionalAttrs (primaryOutput != null) { output = primaryOutput; }
         );
       };
 
@@ -244,8 +172,20 @@ in
         + builtins.readFile ./tokens/slider.css
         + builtins.readFile ./tokens/glass.css
         + builtins.readFile ./style.css
-        + extraNetworkInfoStyle
       );
+    };
+
+    systemd.user.services.waybar = {
+      Unit = {
+        Description = "AnNIXion waybar — one process per connected output, resolved at runtime";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+      Service = {
+        ExecStart = "${launcher}/bin/annixion-waybar-launch";
+        Restart = "on-failure";
+      };
     };
   };
 }
