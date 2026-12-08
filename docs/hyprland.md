@@ -14,8 +14,10 @@ set in `system/hyprland.nix`:
 | `home/desktop/hyprland/default.nix` | The session module: what it imports, and why `package`/`portalPackage` are `null` |
 | `home/desktop/hyprland/binds.nix` | Every keybind, listed below |
 | `home/desktop/hyprland/workspace.nix` | Layout, gaps, borders, rounding, opacity, blur, cursor and wallpaper |
+| `home/desktop/hyprland/displays.nix` | nwg-displays, `forceReapply`, and the `annixion-monitor-roles` workspace/wallpaper resolver |
 | `home/desktop/hyprland/palette.nix` | `annixion.desktop.hyprland.palette` — the colours waybar, hyprlock and the launcher all read |
 | `home/desktop/hyprland/waybar/` | The status bars, their modules and their CSS |
+| `home/desktop/hyprland/waybar/launcher.nix` | Runtime process that picks which connector gets mainBar vs centralBar, replacing home-manager's own waybar.service |
 | `home/desktop/hyprland/vicinae.nix` | The Vicinae launcher, its theme, and the AnNIXion kill-chain extension |
 | `home/desktop/hyprland/hyprlock.nix` | Lock screen |
 | `home/desktop/hyprland/hypridle.nix` | Idle timeouts — what locks the session and blanks the display |
@@ -48,9 +50,8 @@ bind, border colour or window rule. The services are separate again —
 
 These are Hyprland's own default chords — the ones in the example config shipped
 inside the package (`share/hypr/hyprland.lua`) and on the upstream wiki — with
-AnNIXion's terminal and launcher dropped onto them. Any Hyprland cheat sheet
-therefore applies, and the one bind below that upstream does not ship is marked
-as such.
+AnNIXion's terminal and launcher dropped onto them, plus the ones below marked
+as not upstream.
 
 `SUPER` is the Windows key.
 
@@ -61,11 +62,13 @@ as such.
 | `SUPER` + `C` | Close the focused window |
 | `SUPER` + `V` | Toggle floating for the focused window |
 | `SUPER` + `←` `→` `↑` `↓` | Move focus in that direction |
-| `SUPER` + `1`…`5` | Switch to that workspace |
-| `SUPER` + `SHIFT` + `1`…`5` | Move the focused window to that workspace |
+| `SUPER` + `1`…`0` | Switch to that workspace **on the monitor under your cursor** — **not** upstream's plain `workspace` dispatcher: that only jumps focus to wherever the workspace already lives, it never relocates it, so switching from a monitor that didn't already own it would leave your cursor behind. Each chord instead chains `moveworkspacetomonitor <N> current` (`current` = the monitor under the cursor, since `follow_mouse = 1`) with the `workspace <N>` switch |
+| `SUPER` + `SHIFT` + `1`…`0` | Move the focused window to that workspace |
 | `SUPER` + left-drag | Move the window under the cursor |
 | `SUPER` + right-drag | Resize the window under the cursor |
 | `SUPER` + `L` | Lock the session — **not** a Hyprland default, kept because hypridle otherwise only locks on timeout and before sleep |
+| `SUPER` + `SHIFT` + `D` | Open nwg-displays — **not** a Hyprland default, drag monitors into place and save; see [Monitors](#monitors) |
+| `SUPER` + `SHIFT` + `M` | Re-resolve workspace pins and per-monitor wallpaper by role — **not** a Hyprland default, run after plugging/unplugging a monitor; see [Monitors](#monitors) |
 | `SUPER` + `M` | End the session, back to SDDM |
 
 Nothing else is bound. Fullscreen, a file-manager key, the special "magic"
@@ -143,13 +146,83 @@ does not warp when focus changes.
 
 ---
 
+## Monitors
+
+Nothing in this catalog names a connector (`eDP-1` is the one exception —
+laptop panels reliably keep that name). DP-N numbering isn't stable: it can
+renumber across a reboot or a dock reconnect, and two identical monitors on
+the same machine can even share one EDID, so Hyprland can't always tell them
+apart by description either. Position, workspace pinning and per-monitor
+wallpaper are each handled by *role* (primary vs secondary) instead, resolved
+at runtime against whatever `hyprctl monitors -j` reports right now.
+
+**Position.** `SUPER` + `SHIFT` + `D` opens
+[nwg-displays](https://github.com/nwg-piotr/nwg-displays), a GTK GUI for
+dragging outputs into place, setting resolution/scale/refresh and hitting
+Apply/Save. Saved layouts land in `~/.config/hypr/monitors.conf`, which the
+generated `hyprland.conf` sources *after* the `settings.monitor` lines from
+[Per-machine settings](#per-machine-settings) — so whatever is in that file
+wins per output name. What happens to it on a rebuild depends on
+`annixion.desktop.hyprland.monitors.forceReapply`:
+
+| Value | Behaviour |
+|---|---|
+| `true` (default) | Every `home-manager switch` overwrites `monitors.conf` from `settings.monitor` again, so Nix stays the single source of truth and nwg-displays changes are scratch space only |
+| `false` | `monitors.conf` is seeded from `settings.monitor` once, then left alone — a layout saved with nwg-displays survives future rebuilds instead of snapping back |
+
+```nix
+{ annixion.desktop.hyprland.monitors.forceReapply = false; }
+```
+
+Flip it once you're happy with a layout nwg-displays saved; flip it back to
+`true` whenever you want a rebuild to re-pin everything from `settings.monitor`
+(e.g. after editing that list, or discarding a GUI experiment). Position is
+the one piece that genuinely can't be made connector-agnostic: two identical
+monitors are, electrically, indistinguishable, so which physical one sits
+left vs right is a human call every time the ports renumber.
+
+**Workspace pinning and wallpaper.** `home/desktop/hyprland/displays.nix`'s
+`annixion-monitor-roles` runs at session start (`exec-once`) and again on
+`SUPER` + `SHIFT` + `M`. It sorts `hyprctl monitors -j`'s connector names,
+picks the `eDP-*` panel as primary if one is present (else whichever name
+sorts first), and pins workspace 1 to primary, workspace 2 to the next
+connector, workspace 3 to the one after, and so on — then applies
+`annixion.desktop.hyprland.wallpapers.primary`/`.secondaries` the same way,
+in that same sorted order. Re-run it by hand with `SUPER` + `SHIFT` + `M`
+after plugging or unplugging a monitor; nothing watches for hotplug
+automatically, since reassigning workspaces live while you're using them is
+disruptive enough that it shouldn't happen without asking.
+
+```nix
+{
+  annixion.desktop.hyprland.wallpapers = {
+    primary = "/path/to/laptop-panel.jpg";
+    secondaries = [ "/path/to/second-monitor.jpg" "/path/to/third-monitor.jpg" ];
+  };
+}
+```
+
+---
+
 ## The bar
 
-Two waybar configurations, not one: **mainBar** carries everything, **centralBar**
-is a workspaces/idle/power-profile-only strip. Which output gets which depends
-on `annixion.desktop.hyprland.waybar.primaryOutput`, and until you set it
-mainBar is simply drawn on every output (see
-[Per-machine settings](#per-machine-settings)).
+Two waybar configurations, not one: **mainBar** carries everything,
+**centralBar** is a workspaces/idle/power-profile-only strip with its own
+independent address pill. Nothing here names a connector either:
+`home/desktop/hyprland/waybar/launcher.nix` runs its own systemd service
+(still called `waybar`, so `systemctl --user restart waybar` still works)
+that queries `hyprctl monitors -j` every couple of seconds and launches one
+waybar *process* per connected output — mainBar on primary (the `eDP-*`
+panel, or whichever connector sorts first), centralBar on everything else —
+restarting the set only when the connected outputs actually change.
+
+Waybar has no way to tell a custom module's exec/on-click script which
+output its own bar is drawn on, which is why centralBar used to need a
+distinct module (and state file) baked in per connector name at build time.
+Running one waybar process per output sidesteps that: each process gets
+`$ANNIXION_WAYBAR_OUTPUT` set in its environment, and `modules/network-info.nix`
+reads that at runtime for its click-cycle state file instead, so the same
+module definition works unmodified on every screen.
 
 mainBar, left to right:
 
@@ -159,7 +232,7 @@ mainBar, left to right:
 | Storage | Disk and memory |
 | System | Temperature and CPU |
 | Connections drawer | Wi-Fi, wired and Bluetooth state. The wired pill tracks whichever ethernet NIC NetworkManager reports connected, not a fixed interface. Click the Wi-Fi pill for `nmtui`'s live scan (right-click for `nm-connection-editor`), the wired pill for `nm-connection-editor`, the Bluetooth one for `blueman-manager`; right-click Bluetooth to `rfkill toggle`, and scroll up/down on the Wi-Fi pill for `nmcli radio wifi on`/`off` |
-| Address pill | `<count> · <address>` — the address on the default route's interface. Click to cycle through every other address, including VPN interfaces, then a minimized icon-only state; right-click copies the currently shown address to the clipboard; middle-click for `nm-connection-editor`. The tooltip lists every address, plus any proxy in the environment. `extraOutputs` (see [Per-machine settings](#per-machine-settings)) gives other monitors their own independent pill instead of the plain centralBar |
+| Address pill | `<count> · <address>` — the address on the default route's interface. Click to cycle through every other address, including VPN interfaces, then a minimized icon-only state; right-click copies the currently shown address to the clipboard; middle-click for `nm-connection-editor`. The tooltip lists every address, plus any proxy in the environment. Every monitor, mainBar or centralBar, gets its own independent pill — see [The bar](#the-bar) |
 | Offensive-mode toggle | Only present when `annixion.offensiveNet.enable` is on. `󰒘` safe, `󰞇` armed (white-on-red capsule when armed); click toggles `annixion-offensive.service`. See [Usage](usage.md#commands) |
 | Power profile | The active `power-profiles-daemon` profile |
 | Workspaces | Described above |
@@ -218,35 +291,28 @@ files, and `vicinae` is on `PATH` if you want to drive it from a script.
 
 ## Per-machine settings
 
-Four things cannot have a sensible default in the repository, because they name
-hardware. All of them belong in `user/home.nix`, which wins over the module's
+Two things cannot have a sensible default in the repository, because they name
+hardware. Both belong in `user/home.nix`, which wins over the module's
 `mkDefault` without `lib.mkForce`:
 
 | Setting | Why |
 |---|---|
-| `wayland.windowManager.hyprland.settings.monitor` | The shipped value is `,preferred,auto,1` — one monitor, best mode. Real layouts need connector names from `hyprctl monitors` |
-| `annixion.desktop.hyprland.waybar.primaryOutput` | The output that gets the full bar; every other one falls back to centralBar. Unset, every output gets the full bar |
-| `annixion.desktop.hyprland.waybar.extraOutputs` | Non-primary outputs that should each get their own independent address pill (own click-cycle state) instead of the plain centralBar. Waybar doesn't tell a custom module's subprocess which output its bar is on, so this bakes a distinct pill per listed name at build time |
 | `annixion.desktop.hyprland.waybar.keyboardName` | Hyprland reports power buttons and hotkey rails as "keyboards" too. Unpinned, the layout widget can land on one that errors and disables itself. Names come from `hyprctl devices -j` |
 | `annixion.desktop.compositing` | Off by default: blur, shadows and animations cost a render node a VM guest may not have. Turn it on wherever bare metal can pay for it |
 
 ```nix
 {
-  wayland.windowManager.hyprland.settings.monitor = [
-    "eDP-1,1920x1080@60,0x0,1"
-    "DP-5,2560x1440@144,1920x0,1"
-  ];
-
-  annixion.desktop.hyprland.waybar = {
-    primaryOutput = "eDP-1";
-    extraOutputs = [ "DP-5" "DP-6" ];
-    keyboardName = "at-translated-set-2-keyboard";
-  };
+  annixion.desktop.hyprland.waybar.keyboardName = "at-translated-set-2-keyboard";
 }
 ```
 
 `annixion.desktop.compositing` is a system option, so it goes in
 `user/configuration.nix` rather than `user/home.nix`.
+
+Monitor position, workspace pinning, waybar's per-output layout and
+per-monitor wallpaper all used to live here too, keyed by connector name —
+see [Monitors](#monitors) and [The bar](#the-bar) for why they're resolved
+by role at runtime instead.
 
 ---
 
