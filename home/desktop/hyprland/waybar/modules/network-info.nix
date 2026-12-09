@@ -9,8 +9,12 @@ let
     [ -n "''${ANNIXION_WAYBAR_OUTPUT:-}" ] && idx_suffix="-$ANNIXION_WAYBAR_OUTPUT"
   '';
   icon = "󰩟";
+  # Resolved before addrRowsAwk runs so it can sort the default-route
+  defaultIfaceSh = ''
+    default_iface=$(ip -4 route show default 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="dev") { print $(i+1); exit }}')
+  '';
   addrRowsAwk = ''
-    addr_rows=$(ip -4 addr show scope global 2>/dev/null | awk -v tunnels="$tunnels" '
+    addr_rows=$(ip -4 addr show scope global 2>/dev/null | awk -v tunnels="$tunnels" -v def="$default_iface" '
       /inet/ {
         cidr = $2
         split($NF, a, "@")
@@ -27,9 +31,10 @@ let
         else if (iface ~ /^wl/) type = "WiFi"
         else if (iface ~ /^(docker|br-|veth|virbr)/) type = "Docker"
         else if (iface ~ /^tailscale/) type = "Tailscale"
-        print type "\t" cidr "\t" iface
+        prio = (iface == def) ? 0 : (type !~ /^VPN/ ? 1 : 2)
+        print prio "\t" type "\t" cidr "\t" iface "\t" NR
       }
-    ')
+    ' | sort -t "$(printf '\t')" -k1,1n -k5,5n | cut -f2-4)
   '';
   tunnelsSh = ''
     tunnels=""
@@ -37,19 +42,12 @@ let
       tunnels=" $(annixion-vpn-tunnels 2>/dev/null | tr '\n' ' ') "
     fi
   '';
-  # The smart-default pick used both at idx 0 (never clicked yet) and as the
-  # right-click copy's fallback when the pill is currently minimized.
-  smartDefaultSh = ''
-    default_iface=$(ip -4 route show default 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="dev") { print $(i+1); exit }}')
-    local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' -v want="$default_iface" '$3==want{print $2; exit}' | cut -d/ -f1)
-    [ -z "$local_ip" ] && local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' '$1!~/^VPN/{print $2; exit}' | cut -d/ -f1)
-    [ -z "$local_ip" ] && local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' '{print $2; exit}' | cut -d/ -f1)
-  '';
 in
 {
   "${moduleName}" = {
     exec = ''
       ${tunnelsSh}
+      ${defaultIfaceSh}
       ${addrRowsAwk}
 
       proxy_rows=""
@@ -63,10 +61,6 @@ in
 
       count=$(printf '%s\n' "$addr_rows" | grep -c .)
 
-      # on-click (below) bumps this file so repeated clicks cycle the pill's
-      # displayed address; idx 0 (no clicks yet, or a stale/garbage file)
-      # falls back to the smart-default pick. One extra slot (count, i.e.
-      # one past the last address) is the minimized icon-only state.
       ${idxSuffixSh}
       idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
       idx=$(cat "$idx_file" 2>/dev/null)
@@ -78,17 +72,15 @@ in
         esac
       fi
 
-      slots=$((count + 1))
-
-      if [ "$idx" -eq 0 ] || [ "$count" -eq 0 ]; then
-        ${smartDefaultSh}
-        text="${icon} $count · $local_ip"
+      if [ "$count" -eq 0 ]; then
+        text="${icon}"
       else
-        pos=$(( (idx - 1) % slots ))
-        if [ "$pos" -ge "$count" ]; then
+        slots=$((count + 1))
+        pos=$((idx % slots))
+        if [ "$pos" -eq 0 ]; then
           text="${icon}"
         else
-          local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' -v want="$pos" 'NR-1==want{print $2; exit}' | cut -d/ -f1)
+          local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' -v want="$((pos - 1))" 'NR-1==want{print $2; exit}' | cut -d/ -f1)
           text="${icon} $count · $local_ip"
         fi
       fi
@@ -117,6 +109,7 @@ in
     '';
     on-click-right = ''
       ${tunnelsSh}
+      ${defaultIfaceSh}
       ${addrRowsAwk}
       count=$(printf '%s\n' "$addr_rows" | grep -c .)
       [ "$count" -eq 0 ] && exit 0
@@ -133,16 +126,10 @@ in
       fi
 
       slots=$((count + 1))
-      pos=-1
-      [ "$idx" -gt 0 ] && pos=$(( (idx - 1) % slots ))
-
-      if [ "$pos" -ge 0 ] && [ "$pos" -lt "$count" ]; then
-        local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' -v want="$pos" 'NR-1==want{print $2; exit}' | cut -d/ -f1)
-      else
-        # idx 0 (never clicked) or currently minimized: copy the
-        # smart-default address instead of copying nothing.
-        ${smartDefaultSh}
-      fi
+      pos=$((idx % slots))
+      row=$pos
+      [ "$row" -gt 0 ] && row=$((row - 1))
+      local_ip=$(printf '%s\n' "$addr_rows" | awk -F'\t' -v want="$row" 'NR-1==want{print $2; exit}' | cut -d/ -f1)
 
       [ -n "$local_ip" ] && printf '%s' "$local_ip" | wl-copy
     '';
