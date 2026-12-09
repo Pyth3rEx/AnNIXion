@@ -37,9 +37,8 @@ pkgs.writeShellApplication {
     }
     trap cleanup TERM INT
 
-    # One "<role> <output>" line per connected monitor: the eDP-* panel (if
-    # any) is main, laptop or not; everything else is central. No laptop
-    # panel at all (a desktop) just promotes whichever output sorts first.
+    trap "" RTMIN+8 RTMIN+9
+
     desired_layout() {
       local names primary
       names=$(hyprctl monitors -j | jq -r '.[].name' | sort)
