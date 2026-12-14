@@ -15,8 +15,8 @@
         linger = true;
       };
 
-      # kdialog is a heavy closure used only for the hard-fail dialog;
-      # the test drives the CLI paths.
+      # zenity is only used for the hard-fail dialog; the test drives the
+      # CLI paths.
       annixion.vpnEnforcement.browserPackage = pkgs.hello;
 
       # Detection keys off link kind, so the regression test needs a real

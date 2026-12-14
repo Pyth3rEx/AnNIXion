@@ -1,4 +1,4 @@
-# annixion-cc — a kdialog control center for Wi-Fi, Bluetooth and the
+# annixion-cc — a zenity control center for Wi-Fi, Bluetooth and the
 # network killswitch — plus a D-Bus handler (org.annixion.MetaKey) that
 # splits single from double Meta presses at 400 ms. Nothing calls the
 # handler today: kwinrc binds bare Meta straight to plasmashell's
@@ -26,7 +26,7 @@ let
     runtimeInputs = with pkgs; [
       networkmanager # nmcli
       bluez # bluetoothctl
-      kdePackages.kdialog # dialog UI
+      zenity # dialog UI
       procps # pkill
       systemd # systemctl
       coreutils # timeout
@@ -44,10 +44,9 @@ let
                 ;;
             esac
 
-            # Toggle: if already open, close it. kdialog runs wrapped
-            # (.kdialog-wrapped), so match the command line, not comm.
-            if pgrep -f kdialog > /dev/null 2>&1; then
-              pkill -f kdialog
+            # Toggle: match the command line, not comm — zenity runs wrapped (.zenity-wrapped).
+            if pgrep -f zenity > /dev/null 2>&1; then
+              pkill -f zenity
               exit 0
             fi
 
@@ -56,9 +55,10 @@ let
             BT=$([ "$BT_RAW" = "yes" ] && echo "on" || echo "off")
             ${lib.optionalString offensiveEnabled ''OFF_RAW=$(systemctl is-active annixion-offensive.service 2>/dev/null || echo inactive); OFFENSIVE=$([ "$OFF_RAW" = active ] && echo on || echo off)''}
 
-            CHOICE=$(kdialog \
-              --title "Control Center" \
-              --menu "AnNIXion Control Center" \
+            # --hide-column + --print-column replicate kdialog --menu's tag/label pairs.
+            CHOICE=$(zenity --list \
+              --title "Control Center" --text "AnNIXion Control Center" \
+              --column "tag" --column "Entry" --hide-column 1 --print-column 1 \
               "wifi"       "Wi-Fi         [$WIFI]" \
               "bt"         "Bluetooth     [$BT]" \
               "killswitch" "Network Killswitch" \
@@ -80,9 +80,9 @@ let
                 fi
                 ;;
               killswitch)
-                kdialog \
-                  --warningyesno "Kill ALL network interfaces?\nManual reconnect required to restore." \
-                  --title "Network Killswitch" 2>/dev/null \
+                zenity --question \
+                  --title "Network Killswitch" \
+                  --text "Kill ALL network interfaces?\nManual reconnect required to restore." 2>/dev/null \
                   && nmcli networking off
                 ;;
               ${lib.optionalString offensiveEnabled ''
@@ -90,9 +90,9 @@ let
                           if [ "$OFFENSIVE" = "on" ]; then
                             systemctl stop annixion-offensive.service
                           else
-                            kdialog \
-                              --warningyesno "Arm offensive networking?\nOpens inbound on the VPN interface and enables redirect/MITM.\nReboot or disarm to restore the hardened posture." \
-                              --title "Offensive Net" 2>/dev/null \
+                            zenity --question \
+                              --title "Offensive Net" \
+                              --text "Arm offensive networking?\nOpens inbound on the VPN interface and enables redirect/MITM.\nReboot or disarm to restore the hardened posture." 2>/dev/null \
                               && systemctl start annixion-offensive.service
                           fi
                           ;;''}
