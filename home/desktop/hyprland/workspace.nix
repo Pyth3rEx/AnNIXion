@@ -1,5 +1,4 @@
-# Look and feel: layout, theming and wallpaper. The Hyprland equivalent of
-# home/desktop/plasma/workspace.nix and kwin.nix.
+# Look and feel: layout, theming and wallpaper.
 {
   config,
   osConfig,

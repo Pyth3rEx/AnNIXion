@@ -90,7 +90,7 @@ in
       # Win + L style lock
       "$mod, L, exec, hyprlock"
 
-      # Ends the compositor back to SDDM — switching to Plasma is a logout, not a reboot.
+      # Ends the compositor and drops back to SDDM.
       "$mod, M, exit"
     ]
     ++ raiseBinds;

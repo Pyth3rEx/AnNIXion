@@ -1,5 +1,4 @@
-# Idle daemon — locks the session and blanks the display, the behaviour
-# KDE's power management handles for Plasma.
+# Idle daemon — locks the session and blanks the display; Hyprland has no opinion on this itself.
 { lib, ... }:
 
 {

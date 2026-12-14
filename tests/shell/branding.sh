@@ -66,7 +66,6 @@ report "$([ "${timeout:-0}" -ge 1 ] 2>/dev/null && echo 0 || echo 1)" \
   "the boot menu stays reachable" "loader timeout is ${timeout:-<unset>}"
 
 # ── Greeter ────────────────────────────────────────────────────────────────
-# plasma6.nix sets this too, so the priority has to actually win.
 sddm=$(nix eval --raw "$SYS.services.displayManager.sddm.theme" 2>/dev/null)
 report "$([ "$sddm" = "annixion" ] && echo 0 || echo 1)" \
   "the greeter uses the AnNIXion theme" "sddm theme is ${sddm:-<unset>}"

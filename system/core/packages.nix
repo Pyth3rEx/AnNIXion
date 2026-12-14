@@ -14,7 +14,6 @@
     networkmanagerapplet
     openvpn
     wireguard-tools
-    kdePackages.kservice
   ];
 
   # A real file so root can edit it; world-readable or every non-root

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Every Icon= the AnNIXion menu writes has to resolve to a real file in the
 # icon theme the desktop is actually set to. A name that resolves nowhere does
-# not error — Plasma draws a blank placeholder and the menu looks half-built,
-# which is how `codium`, `wireshark`, `media-removable` and
+# not error — the launcher draws a blank placeholder and the menu looks
+# half-built, which is how `codium`, `wireshark`, `media-removable` and
 # `network-transmit-receive` all survived in the tree.
 set -uo pipefail
 
@@ -30,7 +30,7 @@ if [ -z "$home" ]; then
 fi
 
 # The theme the desktop actually selects, and the icon tree it selects from.
-theme=$(nix eval --raw "$HM.programs.plasma.workspace.iconTheme" 2>/dev/null)
+theme=$(nix eval --raw "$HM.gtk.iconTheme.name" 2>/dev/null)
 icons=$(nix build --no-link --print-out-paths \
   "$HM.home.file.\"$home/.local/share/icons\".source" 2>/dev/null)
 
@@ -99,26 +99,7 @@ report "$([ -z "$missing" ] && echo 0 || echo 1)" \
 bbox=$(python3 "$ROOT/scripts/mark-bbox.py" "$icons/$theme/scalable/apps" --quiet 2>&1)
 report "$?" "no mark loses ink off its canvas" "$bbox"
 
-# ── The panel launcher names a mark too ────────────────────────────────────
-# It is not a menu file, so the sweep above never sees it. It used to be an
-# absolute path to a PNG, which could not go stale; a theme name can, and a
-# launcher whose icon resolves nowhere is a blank square on the panel.
-launcher=$(nix eval --raw "$HM.programs.plasma.panels" --apply '
-  ps:
-  let
-    widgets = builtins.concatLists (map (p: p.widgets) ps);
-    tiled = builtins.filter (w: (w.name or "") == "com.github.zren.tiledmenu") widgets;
-  in
-    if tiled == [ ] then "" else (builtins.head tiled).config.General.icon
-' 2>/dev/null)
-
-report "$([ -n "$launcher" ] && echo 0 || echo 1)" \
-  "the panel launcher declares an icon" "found no tiled menu widget carrying one"
-
-if [ -n "$launcher" ]; then
-  report "$(resolve "$launcher" && echo 0 || echo 1)" \
-    "the panel launcher icon resolves in $theme" "$launcher resolves nowhere"
-fi
+# Vicinae's launcher names icons by absolute path, already covered by the Icon= sweep above.
 
 # ── Every un-namespaced icon is a deliberate alias ─────────────────────────
 # Marks are namespaced so a collision with an upstream icon cannot silently

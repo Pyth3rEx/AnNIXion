@@ -1,5 +1,5 @@
 # Exec= resolution shared by every surface that lists the kill-chain catalog
-# (apps-menu.nix's Plasma menu, hyprland/vicinae.nix's launcher)
+# (apps-menu.nix's .desktop entries, hyprland/vicinae.nix's launcher)
 let
   # kitty takes the command directly — no "-e" needed.
   term = cmd: "kitty ${cmd}";

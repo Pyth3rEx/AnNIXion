@@ -10,12 +10,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
-
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,7 +30,6 @@
       self,
       nixpkgs,
       home-manager,
-      plasma-manager,
       ...
     }@inputs:
     let
@@ -98,7 +91,6 @@
             useUserPackages = true;
             # HM aborts on a file it did not create; back it up instead.
             backupFileExtension = "backup";
-            sharedModules = [ plasma-manager.homeModules.plasma-manager ];
             extraSpecialArgs = { inherit inputs; };
 
             users.operator = {
@@ -152,12 +144,6 @@
         # tests/shell/branding.sh builds the greeter through here rather than from
         # <nixpkgs>, which a CI runner does not set.
         sddm-theme = (import ./branding { inherit pkgs; }).sddmTheme;
-
-        # The plasma activation step, as a file. tests/shell/kwin-compositing.sh
-        # reads the kwinrc activation would write through here: the generated
-        # data.json has no attribute of its own, and building it this way does
-        # not drag in the operator's whole closure.
-        plasma-activation = pkgs.writeText "annixion-plasma-activation" self.nixosConfigurations.AnNIXion-ci.config.home-manager.users.operator.home.activation.configure-plasma.data;
 
         # The catalog as plain data, for the same reason: tests/catalog.sh
         # reads it through here rather than importing it against <nixpkgs>.
