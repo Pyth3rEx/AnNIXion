@@ -46,7 +46,6 @@ body:
         - Firefox profiles
         - User override system
         - Security posture / hardening
-        - Hyper-V / xrdp
         - CI/CD pipeline
         - Documentation
         - Other

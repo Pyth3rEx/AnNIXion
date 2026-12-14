@@ -44,10 +44,9 @@ body:
       options:
         - Flake / Nix build
         - ISO / installer
-        - Desktop (KDE / SDDM)
+        - Desktop (Hyprland / SDDM)
         - Firefox profiles
         - Security tools
-        - Hyper-V / xrdp
         - CI/CD pipeline
         - Documentation
         - Other
@@ -76,7 +75,6 @@ body:
       label: Deployment type
       options:
         - Bare metal
-        - Hyper-V Enhanced Session
         - Other VM / hypervisor
         - ISO live session
     validations:
