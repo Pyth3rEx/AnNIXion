@@ -43,3 +43,11 @@
   color: #ffffff;
   background-color: @offensive;
 }
+
+#custom-vpn.connected {
+  color: @passive;
+}
+
+#custom-vpn.disconnected {
+  color: @offensive;
+}

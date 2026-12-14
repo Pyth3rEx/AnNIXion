@@ -12,12 +12,14 @@ let
   keyboardName = config.annixion.desktop.hyprland.waybar.keyboardName;
   keyboardFallbackName = config.annixion.desktop.hyprland.waybar.keyboardFallbackName;
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
+  vpnEnabled = osConfig.annixion.vpnEnforcement.enable or false;
   compositing = osConfig.annixion.desktop.compositing;
 
   # Every RT signal a waybar custom module uses, allocated once; launcher.nix's trap list derives from this.
   waybarSignals = {
     offensiveMode = 8;
     networkInfo = 9;
+    vpn = 10;
   };
 
   powerProfilesDaemonModule = import ./modules/power-profiles-daemon.nix;
@@ -32,6 +34,7 @@ let
   mprisModule = import ./modules/mpris.nix;
   connectionsModule = import ./modules/connections.nix;
   networkInfoModule = import ./modules/network-info.nix { signal = waybarSignals.networkInfo; };
+  vpnModule = import ./modules/vpn.nix { signal = waybarSignals.vpn; };
   batteryModule = import ./modules/battery.nix;
   languageModule =
     (import ./modules/language.nix {
@@ -141,6 +144,7 @@ in
           // mprisModule
           // connectionsModule
           // networkInfoModule
+          // lib.optionalAttrs vpnEnabled vpnModule
           // batteryModule
           // languageModule
           // clockModule
@@ -163,6 +167,9 @@ in
               "mpris"
               "group/audio"
               "battery"
+            ]
+            ++ lib.optional vpnEnabled "custom/vpn"
+            ++ [
               "custom/language"
               "clock"
               "group/tray-group"
