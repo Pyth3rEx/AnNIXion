@@ -42,8 +42,8 @@ If you are running AnNIXion, your real `hardware-configuration.nix` is already p
 | **L3** | `nix build .#checks.x86_64-linux.<test>` — CI builds every check the flake defines | VM boot + service behaviour + tool presence (needs KVM) | ~10 min |
 
 Nine VM tests exist — `boot`, `security-tools`, `vpn-enforcement`,
-`offensive-net`, `shells`, `xrdp-session`, `bind-axfr`, `git-credential-helper`
-and `docker`. L1 evaluates all of them; CI's L3 step discovers and builds every
+`offensive-net`, `shells`, `hyprland-session`, `bind-axfr`,
+`git-credential-helper` and `docker`. L1 evaluates all of them; CI's L3 step discovers and builds every
 check the flake defines, so a test that is wired in cannot fail to run. Run one
 on its own with `nix build .#checks.x86_64-linux.vpn-enforcement`.
 

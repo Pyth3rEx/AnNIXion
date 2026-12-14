@@ -144,7 +144,7 @@ Rationale (at the time):
 
 ---
 
-## Phase 5b — Hyprland Migration
+## Phase 5b — Hyprland Migration ✓
 
 **Goal:** Gut KDE/Plasma and X11, bring in Hyprland as the main DE.
 
@@ -154,27 +154,29 @@ Rationale:
 - Tiling-native workflow — no bolted-on tiling script needed, unlike Krohnkite on Plasma
 - Lighter runtime footprint than a full Plasma session
 - Keyboard-driven operation stays first-class, matching the kill-chain menu's design goal
-- Wayland by default — this was blocked on xrdp's Wayland backend maturity (see Phase 5a); that dependency doesn't go away just because the DE changed, it's the open risk this phase carries
+- Wayland by default — this was blocked on xrdp's Wayland backend maturity (see Phase 5a); resolved by dropping Enhanced Session entirely rather than porting it, below
 
-- [ ] Gut `system/desktop.nix`'s KDE/Plasma/SDDM path once Hyprland reaches parity — not before
-- [ ] `system/desktop.nix` declares Hyprland as the compositor
-- [ ] Per-user Hyprland config via Home Manager (`home/desktop/hyprland/`), replacing `home/desktop/plasma/`
-- [ ] Status bar / launcher equivalent to the current taskbar and application menu
-- [ ] Theming pass carried over: palette, icons, cursor, fonts
-- [ ] Keybindings carried over: desktop switching, terminal, window close
-- [ ] Open risk: Enhanced Session support (Phase 5a) was built for an X11 KDE session over vsock — xrdp's Wayland backend maturity decides whether that carries over as-is or needs rework
+- [x] Gut `system/desktop.nix`'s KDE/Plasma/SDDM path — `desktopManager.plasma6.enable` removed, `defaultSession` flips to `hyprland`, `home/desktop/plasma/` deleted
+- [x] `system/desktop.nix` declares Hyprland as the compositor
+- [x] Per-user Hyprland config via Home Manager (`home/desktop/hyprland/`), replacing `home/desktop/plasma/`
+- [x] Status bar / launcher equivalent to the current taskbar and application menu — waybar and the Vicinae `annixion-kill-chain` extension
+- [x] Theming pass carried over: palette, icons, cursor, fonts — `home/desktop/hyprland/workspace.nix`'s `gtk.*` block, decoupled from any KDE component
+- [x] Keybindings carried over: desktop switching, terminal, window close, plus the Plasma-side launch-or-focus hotkeys (`home/desktop/plasma/shortcuts.nix`) ported into `home/desktop/hyprland/binds.nix` on a rewritten, Wayland-native `annixion-raise` (`hyprctl` instead of `wmctrl`/`xprop`)
+- [x] KDE utility apps (Konsole, Dolphin, Kate, Ark, KCalc, Filelight, kdialog, KWallet) replaced with non-KDE equivalents (kitty, Thunar, nano, xarchiver, galculator, qdirstat, zenity; KWallet dropped with no replacement)
+- [x] Resolved: Enhanced Session support (Phase 5a) depended on the KDE Plasma X11 session and had no mature Wayland path — dropped rather than ported, see Phase 5a
 
 ---
 
-## Phase 5a — Hyper-V Enhanced Session Support ✓ (X11/KDE; see Phase 5b for Hyprland)
+## Phase 5a — Hyper-V Enhanced Session Support ✓ (retired — see Phase 5b)
 
 **Goal:** Full Enhanced Session (clipboard, audio, dynamic resolution, USB redirection) over vsock.
 
-> Built and verified against the KDE Plasma X11 session from Phase 5. This is
-> exactly why Wayland wasn't chosen the first time around — xrdp's Wayland
-> backend wasn't mature enough. Whether it's mature enough now is the open
-> question Phase 5b tracks; until it's answered, don't assume this carries
-> over to Hyprland unchanged.
+> Retired. Built and verified against the KDE Plasma X11 session from Phase 5;
+> once Phase 5b gutted that session, xrdp had no Wayland backend mature
+> enough to carry Enhanced Session over, so `system/xrdp.nix` was deleted
+> rather than reworked. Hyper-V *guest* driver support (not RDP-specific)
+> survives independently in `system/hyperv-guest.nix`. Kept below for the
+> historical record.
 
 - [x] `virtualisation.hypervGuest.enable = true`
 - [x] `boot.blacklistedKernelModules = [ "hyperv_fb" ]` — forces `hyperv_drm`
@@ -183,8 +185,6 @@ Rationale:
 - [x] `vmconnect=true` patched into xrdp.ini via `preStart` hook
 - [x] KDE Plasma X11 session launches correctly over Enhanced Session
 - [x] Tested on Hyper-V with Windows 10 / Windows Server hosts
-- [ ] Performance tuning — compositor settings, RDP color depth, animation speed
-- [ ] Multi-monitor configuration declared in Nix
 - [x] Audio passthrough verified end-to-end
 
 ---
@@ -294,7 +294,7 @@ Everything below is what remains; the next pass gets its own branch.
   - [ ] IPv6 privacy extensions enabled
 - [ ] systemd hardening:
   - [x] Disable unnecessary services (OpenSSH, ModemManager, geoclue, fwupd, avahi, printing, KDE PIM)
-  - [ ] Unit sandboxing for the services that remain — xrdp first, it is the only remotely reachable one
+  - [x] ~~Unit sandboxing for the services that remain — xrdp first, it is the only remotely reachable one~~ moot: xrdp is gone entirely (Phase 5a retired)
   - [ ] Harden tmpfiles cleanup
 - [x] Accounts:
   - [x] Retire the shared `operator` password hash (done in Phase 3 — the installer collects a per-install hash and the system refuses to evaluate without one)

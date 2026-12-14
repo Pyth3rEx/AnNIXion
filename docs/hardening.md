@@ -19,15 +19,12 @@ services.openssh.enable = true;
 
 | Setting | Why |
 |---|---|
-| `services.openssh` | Was the only remotely reachable service, on `0.0.0.0:22` with password authentication. The desktop arrives over xrdp, and the hypervisor console is the recovery path. |
+| `services.openssh` | Was the only remotely reachable service, on `0.0.0.0:22` with password authentication. There is no remote path onto the desktop at all now (no RDP) — the console is the only way in. |
 | `networking.modemmanager` | Probes serial and USB devices. NetworkManager enables it whether or not a modem exists. |
-| `services.orca`, `services.speechd` | Plasma enables the Orca screen reader by default, which pulls in speech-dispatcher and the at-spi2 bus — three daemons. **This is an accessibility feature**: set `services.orca.enable = true;` and the other two follow. |
+| `services.orca`, `services.speechd` | A leftover guard from when `desktopManager.plasma6` (which auto-enables the Orca screen reader, pulling in speech-dispatcher and the at-spi2 bus) was active; harmless to leave now that nothing auto-enables it, since Hyprland carries no such default. **This is an accessibility feature**: set `services.orca.enable = true;` and the other two follow. |
 | `services.power-profiles-daemon` | Laptop power profiles. |
 | `environment.defaultPackages` | Was `perl`, `rsync`, `strace`. None are needed to boot or run. |
 | `documentation.nixos`, `.info`, `.doc` | Offline manuals. **Man pages stay** — this is a tooling distro, so only the three sub-switches are set. `documentation.enable` is the master gate and takes man pages with it. |
-| `programs.kde-pim` | Plasma enables it by default, putting `akonadi` and `kdepim-runtime` on PATH — a database and agents speaking IMAP, EWS, Google, Kolab and DAV, with no mail client to use them. |
-| `environment.plasma6.excludePackages` | `krdp` (a second RDP server beside xrdp), `plasma-browser-integration` (bridges the desktop into the browser through a native messaging host), `ffmpegthumbs` (parses whatever video a directory holds), `elisa`, `khelpcenter`, the wallpaper pack, the touch keyboard. |
-| Baloo indexing | Indexing file contents means parsing them. Set in `home/desktop/plasma/`. |
 | `environment.stub-ld` | Loader stub for unpatched foreign binaries. |
 | `nix.settings.allowed-users` | Defaulted to `*`, letting any account submit builds. Now `@wheel`. |
 | Firewall ports | Nothing listens that should be reachable, so nothing is opened. |
@@ -35,10 +32,6 @@ services.openssh.enable = true;
 The **NUR** flake input was removed: it was declared and referenced nowhere, so
 it pinned a community package collection into the lock file and every evaluation
 for nothing.
-
-xrdp's `openFirewall` is off in `system/xrdp.nix` as well: Enhanced Session
-arrives over vsock, so the TCP port was open with nothing behind it. Bare-metal
-RDP over TCP needs it set back to `true`.
 
 ## Kernel
 
@@ -65,17 +58,19 @@ Three of the obvious next steps break things AnNIXion depends on:
 - **`rp_filter = 1`** — strict reverse-path filtering drops the asymmetric paths
   a policy-routed WireGuard tunnel creates.
 
-`udisks2`, `upower`, wifi and `xdg.portal` stay enabled: Plasma's device and
-battery integration, wireless on laptop installs, and the portal the GTK and
-Flatpak file choosers go through. Plasma sets `udisks2` and `xdg.portal` at
-normal priority, so priority 900 cannot move them in any case — it would take
-`mkForce`, and the result would be no USB mounting and a broken file chooser.
-`polkit` and `pkexec` stay because Plasma needs them for privileged actions, and
-the control centre killswitch goes through polkit.
+`udisks2`, `upower`, wifi and `xdg.portal` stay enabled: USB mounting through
+Thunar, the waybar battery module, wireless on laptop installs, and the
+portal the GTK and Flatpak file choosers go through. `udisks2` and `upower`
+need an explicit `lib.mkDefault true` in `system/desktop.nix` now —
+`desktopManager.plasma6` used to default both on, and Hyprland's own module
+carries no such default. `xdg.portal` is still set at normal priority by
+Hyprland's own NixOS module, so priority 900 cannot move it in any case — it
+would take `mkForce`, and the result would be a broken file chooser. `polkit`
+and `pkexec` stay because `hyprpolkitagent` needs them for privileged
+actions, and the control centre killswitch goes through polkit.
 
-`konsole`, `kate`, `dolphin`, `ark`, `okular`, `gwenview` and `spectacle` stay:
-the panel launches some, the zsh aliases edit with `kate`, and the rest are how
-you read what you collect.
+`kleopatra`, `okular`, `gwenview` and `spectacle` stay: they're how you read
+what you collect, independent of the desktop session.
 
 ## Offensive networking
 
@@ -172,19 +167,18 @@ place that does it independently:
 | Where | How |
 |---|---|
 | Thunar | `LastShowHidden` in `thunarrc` |
-| KDE open/save dialogs | `Show Hidden Files` in `kdeglobals` (set in `home/desktop/plasma/`) |
-| GTK file chooser (Firefox) | `show-hidden` via dconf, for GTK3 and GTK4 |
+| GTK file chooser (Firefox, and every Qt app's open/save dialog via `platformTheme.name = "gtk"`) | `show-hidden` via dconf, for GTK3 and GTK4 |
 | `rg` and `fd` | `--hidden`, which they otherwise skip |
 
 `--hidden` still honours `.gitignore`; add `--no-ignore` to
 `programs.ripgrep.arguments` if you want that gone too.
 
-**Extensions need no setting.** Thunar and the KDE dialogs always render the
-whole filename — there is no hide-known-extensions behaviour to switch off. The
-one thing that still masks a name is a `.desktop` file, which shows its `Name=`
-field rather than the filename it has. KDE offers no toggle for this; it answers
-it instead by refusing to run a `.desktop` file that is not both executable and
-trusted.
+**Extensions need no setting.** Thunar and the GTK file chooser always render
+the whole filename — there is no hide-known-extensions behaviour to switch
+off. The one thing that still masks a name is a `.desktop` file, which shows
+its `Name=` field rather than the filename it has. Nothing offers a toggle
+for this; it's answered instead by refusing to run a `.desktop` file that is
+not both executable and trusted.
 
 ## Measured effect
 

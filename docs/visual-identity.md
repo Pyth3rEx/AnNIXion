@@ -88,7 +88,7 @@ language the moment it opens.
 | `#2E323D` | Segment, divider | `home/shell/omp-theme.nix:3` |
 | `#FF0033` | The signature accent | 18 uses across `home/` |
 | `#DFE4EA` | Primary text | `home/shell/omp-theme.nix:3` |
-| `#301212` | Root ground | `home/apps/konsole.nix:55` |
+| `#301212` | Root ground | `home/apps/kitty.nix` (root.conf) |
 
 ### Graffiti
 
@@ -235,7 +235,7 @@ measured as a stroke against the `#14171D` menu ground.
 | Offensive | `#FF0033` | 4.5:1 | Attempts access, execution or credential compromise | Metasploit, sqlmap, Hydra, Hashcat, Aircrack-ng |
 | Forensic | `#4A90FF` | 5.8:1 | Reads evidence after the fact, never reaches the network | Volatility 3, Autopsy, Wireshark |
 | Reverse | `#F213A0` | 4.6:1 | Pulls a compiled artifact apart | Ghidra, Binwalk |
-| Utility | `#7A8494` | 4.8:1 | Not a tool of the trade | Kate, Ark, KCalc, Dolphin, Konsole |
+| Utility | `#7A8494` | 4.8:1 | Not a tool of the trade | Nano, Xarchiver, Galculator, Thunar, kitty |
 
 Red means the tool needs written authorisation behind it. That is the one class
 where the mark is a check on muscle memory rather than decoration.
@@ -255,7 +255,7 @@ the shell it opens agree before you have typed anything.
 
 Elevated repeats the signature red rather than introducing a seventh value:
 root is the one session that is dangerous to miss, and it should read as the
-same red the root Konsole background and the prompt already use. These two
+same red the root kitty background and the prompt already use. These two
 colours are the terminal family's alone — no tool mark may take them.
 
 Forensic is the wallpaper's cobalt `#0F5AE6` lifted to `#4A90FF`. The wallpaper
@@ -277,7 +277,7 @@ achieved.
 | Hand | Bowed lines and open curves, always | Devices 1 and 2 are not optional — a true horizontal anywhere breaks the set |
 | Drip and X | Earned, not decorative | The drip goes on the lowest edge with room; the X only where the tool breaks something |
 | Silhouette | Must differ from its classmates | Inside a class the colour is identical, so shape is the only differentiator |
-| | | `gh` shipped as a terminal window with a prompt in it — the same drawing as Konsole, in the same grey. Two unrelated tools may not share a silhouette; it now takes the branch graph in a window. No test catches this, so it is on review. |
+| | | `gh` shipped as a terminal window with a prompt in it — the same drawing as kitty, in the same grey. Two unrelated tools may not share a silhouette; it now takes the branch graph in a window. No test catches this, so it is on review. |
 | Subject | What the tool does, never its logo | Upstream logos break the set; most of these tools have none |
 | Naming | `annixion-<tool>` | Namespaced against upstream hicolor icons |
 | Stock alias | Add to `aliases` in `home/desktop/icons/default.nix` | Only if the tool ships its own `.desktop` entry — see below |
@@ -288,19 +288,18 @@ cannot, change the shape rather than adding detail.
 
 ### Stock icon names
 
-A tool packaged with its own `.desktop` entry asks for the icon name that entry
-declares, not for ours, and `home/desktop/plasma/` pins those entries deliberately —
-Plasma matches a window to its launcher by class, and only the stock name
-resolves. A mark named `annixion-<tool>` is therefore never consulted for them:
-Konsole asks for `utilities-terminal`, Dolphin for `org.kde.dolphin`, and both
-fall through to the inherited theme.
+A tool packaged with its own `.desktop` entry asks for the icon name that
+entry declares, not for ours — a launcher matches a window to that entry by
+class, and only the stock name resolves there. A mark named `annixion-<tool>`
+is therefore never consulted for them: kitty asks for `utilities-terminal`,
+Thunar for `org.xfce.thunar`, and both fall through to the inherited theme.
 
 The `aliases` set in `home/desktop/icons/default.nix` installs those marks under the
-stock names as well, as symlinks onto the namespaced file. Three of the names
-are generic freedesktop ones rather than app-specific — `utilities-terminal`,
-`accessories-calculator` and `preferences-system` — so the mark answers for any
-application of that kind, which is the intent here but is worth knowing before
-adding a fourth.
+stock names as well, as symlinks onto the namespaced file. Two of the names
+are generic freedesktop ones rather than app-specific — `utilities-terminal`
+and `accessories-calculator` — so the mark answers for any application of
+that kind, which is the intent here but is worth knowing before adding a
+third.
 
 `tests/shell/menu-icons.sh` requires every un-namespaced file in the theme to be one
 of these symlinks pointing at a mark that exists. Whether a given alias names
@@ -330,11 +329,11 @@ true rather than decorating.
 |---|---|---|
 | Boot loader | themed | systemd-boot draws a text menu and takes no theme, so the mark's first appearance is the Plymouth splash. `system/branding.nix` |
 | Login (SDDM) | themed | Breeze's greeter rebranded through `theme.conf` alone — no QML of our own |
-| Lock screen | themed | `wallpaper_2.png` via `home/desktop/plasma/:36` |
+| Lock screen | themed | An ASCII-art render of the mark on a void ground, via `home/desktop/hyprland/hyprlock.nix` |
 | Desktop | themed | `wallpaper_1.png`, `preserveAspectFit` on pure black |
 | Panel | themed | 32px, `annixion-logo` as launcher icon |
 | Application menu | themed | 46 entries across 33 categories, 81 marks |
-| Terminal | themed | Konsole, 85% opacity with blur |
+| Terminal | themed | kitty, 85% opacity with blur |
 | Prompt | themed | oh-my-posh, chrome palette, red accent diamonds |
 | fastfetch | themed | AnNIXion mark at width 30, keys and title in red |
 | Browser profiles | themed | One mark in four class colours |
@@ -353,17 +352,17 @@ is a machine with no way back to an older generation.
 The greeter is Breeze's, rebranded entirely through `theme.conf` — background,
 logo and the `#FF0033` accent. Writing QML of our own was rejected: a greeter
 that fails to load leaves no way into the machine, and Breeze's is already
-tested by everyone running Plasma.
+battle-tested well beyond this one install.
 
-Note that `plasma6.nix` also sets the SDDM theme with `mkDefault`, so
-`system/branding.nix` uses `lib.mkOverride 900` — `mkDefault` there is a
-conflict rather than an override, and 900 still yields to `user/`.
+`system/branding.nix` sets the SDDM theme with `lib.mkOverride 900`, which
+still yields to a plain assignment in `user/configuration.nix`.
 
 ### Elevation
 
-The root Konsole profile swaps the whole background to `#301212` rather than
-adding a warning icon (`home/apps/konsole.nix:53`). The rule generalises: privilege
-changes the surface you are standing on, never a decoration bolted onto it.
+The root kitty profile swaps the whole background to `#301212` rather than
+adding a warning icon (`home/apps/kitty.nix`'s `root.conf`). The rule
+generalises: privilege changes the surface you are standing on, never a
+decoration bolted onto it.
 
 ---
 
@@ -401,12 +400,12 @@ coloured by the [session colours](#session-colours) above.
 
 | Entry | Mark | Session |
 |---|---|---|
-| Konsole | `annixion-konsole` | The operator's own shell |
-| Konsole (root) | `annixion-konsole-root` | `sudo -i`, on the `#301212` root profile |
-| Konsole (Nix shell) | `annixion-konsole-nix` | `nix develop`, where the checks run |
+| kitty | `annixion-kitty` | The operator's own shell |
+| kitty (root) | `annixion-kitty-root` | `sudo -i`, on the `#301212` root profile |
+| kitty (Nix shell) | `annixion-kitty-nix` | `nix develop`, where the checks run |
 
 This is the [elevation rule](#elevation) reaching one surface earlier. The root
-Konsole already changes the ground you are standing on once the window is open;
+kitty window already changes the ground you are standing on once it is open;
 colouring the launcher says it while the pointer is still over the menu.
 
 ## Voice
@@ -451,7 +450,8 @@ emits an `index.theme` inheriting `Slot-Dark-Icons`, `breeze-dark`, `Adwaita`
 and `hicolor`. Anything the set does not draw still falls back to a real icon.
 
 `home/` joins that theme with `SlotIcons` into the single directory
-`xdg.dataFile."icons"` owns, and `home/desktop/plasma/` selects `AnNIXion`.
+`xdg.dataFile."icons"` owns, and `home/desktop/hyprland/workspace.nix`'s
+`gtk.iconTheme` selects `AnNIXion`.
 
 Reclassifying a tool is a one-word change to its `class`. Redrawing one is a
 change to its `body` — or, for a family member, to the shared body every

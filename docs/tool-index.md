@@ -168,16 +168,14 @@ the machine. Launching and proxy behaviour is in [usage](usage.md).
 
 | Tool | What it is | Manual |
 |---|---|---|
-| [Konsole](https://docs.kde.org/?application=konsole) | Terminal emulator; separate root and Nix-shell entries | [Handbook](https://docs.kde.org/?application=konsole) |
-| [Dolphin](https://docs.kde.org/?application=dolphin) | File manager | [Handbook](https://docs.kde.org/?application=dolphin) |
-| [Kate](https://docs.kde.org/?application=kate) | Text editor | [Handbook](https://docs.kde.org/?application=kate) |
-| [Ark](https://docs.kde.org/?application=ark) | Archive manager | [Handbook](https://docs.kde.org/?application=ark) |
-| [KCalc](https://docs.kde.org/?application=kcalc) | Calculator | [Handbook](https://docs.kde.org/?application=kcalc) |
-| [Filelight](https://docs.kde.org/?application=filelight) | Disk usage, drawn as concentric rings | [Handbook](https://docs.kde.org/?application=filelight) |
-| [KWallet Manager](https://docs.kde.org/?application=kwalletmanager) | Credential store, unlocked at login | [Handbook](https://docs.kde.org/?application=kwalletmanager) |
+| [kitty](https://sw.kovidgoyal.net/kitty/) | Terminal emulator; separate root and Nix-shell entries | [Docs](https://sw.kovidgoyal.net/kitty/) |
+| [Thunar](https://docs.xfce.org/xfce/thunar/start) | File manager | [Docs](https://docs.xfce.org/xfce/thunar/start) |
+| [Nano](https://www.nano-editor.org/dist/latest/nano.html) | Text editor | [Docs](https://www.nano-editor.org/dist/latest/nano.html) |
+| [Xarchiver](https://github.com/ib/xarchiver) | Archive manager | [Repository](https://github.com/ib/xarchiver) |
+| [Galculator](https://galculator.mnim.org/) | Calculator | [Site](https://galculator.mnim.org/) |
+| [QDirStat](https://github.com/shundhammer/qdirstat) | Disk usage, drawn as a treemap | [Repository](https://github.com/shundhammer/qdirstat) |
 | [Kleopatra](https://docs.kde.org/?application=kleopatra) | OpenPGP and X.509 certificate management | [Handbook](https://docs.kde.org/?application=kleopatra) |
 | [FreeRDP](https://github.com/FreeRDP/FreeRDP) | `xfreerdp` — RDP client into a target's Windows hosts | [Repository](https://github.com/FreeRDP/FreeRDP) |
-| [System Settings](https://userbase.kde.org/System_Settings) | Plasma configuration | [UserBase](https://userbase.kde.org/System_Settings) |
 | [VSCodium](https://code.visualstudio.com/docs) | Code editor, telemetry-free VS Code build | [VS Code docs](https://code.visualstudio.com/docs) |
 | [QGit](https://github.com/tibirna/qgit) | Git GUI, provider-agnostic | [README](https://github.com/tibirna/qgit) |
 | [Obsidian](https://help.obsidian.md/) | Markdown notes over a local folder — engagement notes | [Help](https://help.obsidian.md/) |

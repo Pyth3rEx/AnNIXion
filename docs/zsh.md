@@ -69,7 +69,7 @@ red prompt.
 
 
 The separator glyphs live in the Private Use Area, so the terminal font must be
-a Nerd Font. Konsole is set to `JetBrainsMono Nerd Font` in `home/apps/konsole.nix`;
+a Nerd Font. kitty is set to `JetBrainsMono Nerd Font` in `home/apps/kitty.nix`;
 a plain font renders the separators as empty boxes.
 
 ```
