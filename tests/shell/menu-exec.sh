@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A catalog tool's Exec= line never runs inside an interactive shell: a "gui"
 # launch is execvp'd straight off the .desktop file, and "term"/"hold"/"named"
-# wrap it in `konsole -e` or `zsh -c "...; exec zsh"`, both non-interactive —
+# wrap it in `kitty` or `zsh -c "...; exec zsh"`, both non-interactive —
 # neither sources ~/.zshrc. A command that only exists as a
 # programs.zsh.shellAliases entry is invisible in both cases: it runs fine
 # from a prompt already inside an interactive shell and fails everywhere else

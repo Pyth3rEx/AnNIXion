@@ -14,10 +14,11 @@ let
 
   raiseBinds = [
     # ── Heavy use ───────────────────────────────────────────
-    # TODO(PR3): konsole* -> kitty once the terminal swap lands.
-    (raise "$mod, F1" "konsole" "konsole")
-    (raise "$mod, F2" "konsole-root" "konsole -name konsole-root --profile Root -e sudo -i")
-    (raise "$mod, F3" "dolphin" "dolphin")
+    (raise "$mod, F1" "kitty" "kitty")
+    (raise "$mod, F2" "kitty-root"
+      "kitty --class kitty-root --config $HOME/.config/kitty/root.conf sudo -i"
+    )
+    (raise "$mod, F3" "thunar" "thunar")
   ]
   ++ lib.optional profileCfg.redteam.enable (raise "$mod, F4" "firefox-red" "annixion-redteam")
   ++ lib.optional profileCfg.osint.enable (
@@ -30,7 +31,7 @@ let
   )
   ++ [
     (raise "$mod, F7" "burp*" "burpsuite")
-    (raise "$mod, F8" "konsole-msf" "konsole -name konsole-msf -e msfconsole")
+    (raise "$mod, F8" "kitty-msf" "kitty --class kitty-msf msfconsole")
     (raise "$mod, F9" "wireshark" "wireshark")
     # Java sets both WM_CLASS halves to StartupWMClass; Hyprland folds them into one string.
     (raise "$mod, F10" "ghidra*" "ghidra")
@@ -43,7 +44,7 @@ in
 {
   wayland.windowManager.hyprland.settings = {
     "$mod" = "SUPER";
-    "$term" = "konsole";
+    "$term" = "kitty";
     "$launcher" = "vicinae toggle";
 
     bind = [

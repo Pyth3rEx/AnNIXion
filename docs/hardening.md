@@ -171,7 +171,7 @@ place that does it independently:
 
 | Where | How |
 |---|---|
-| Dolphin | `HiddenFilesShown` in the global view-properties file it reads instead of `dolphinrc` |
+| Thunar | `LastShowHidden` in `thunarrc` |
 | KDE open/save dialogs | `Show Hidden Files` in `kdeglobals` (set in `home/desktop/plasma/`) |
 | GTK file chooser (Firefox) | `show-hidden` via dconf, for GTK3 and GTK4 |
 | `rg` and `fd` | `--hidden`, which they otherwise skip |
@@ -179,7 +179,7 @@ place that does it independently:
 `--hidden` still honours `.gitignore`; add `--no-ignore` to
 `programs.ripgrep.arguments` if you want that gone too.
 
-**Extensions need no setting.** Dolphin and the KDE dialogs always render the
+**Extensions need no setting.** Thunar and the KDE dialogs always render the
 whole filename — there is no hide-known-extensions behaviour to switch off. The
 one thing that still masks a name is a `.desktop` file, which shows its `Name=`
 field rather than the filename it has. KDE offers no toggle for this; it answers

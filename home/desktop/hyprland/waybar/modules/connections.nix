@@ -19,7 +19,7 @@
     tooltip-format-disabled = "Wi-Fi is OFF";
     tooltip-format-wifi = "󱄙  {essid} ({signalStrength}%)\n\n󰐻  Freq: {frequency}GHz\n  {bandwidthDownBytes}   {bandwidthUpBytes}";
     # nm-connection-editor only lists saved profiles, not a live scan — nmtui's
-    on-click = "konsole -e nmtui";
+    on-click = "kitty nmtui";
     on-click-right = "nm-connection-editor";
     on-scroll-up = "nmcli radio wifi on";
     on-scroll-down = "nmcli radio wifi off";

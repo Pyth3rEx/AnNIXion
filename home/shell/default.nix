@@ -83,11 +83,12 @@
       vpn = "annixion-tunnels | awk '{printf \"VPN ACTIVE: %s\\n\", $1}' | grep . || echo 'No VPN detected'";
 
       # ── Quick config edit ──────────────────────────────────
-      enix = "kate ~/.dotfiles/flake.nix";
-      emod = "kate ~/.dotfiles/system/";
-      euser = "kate ~/.dotfiles/user/";
-      ehome = "kate ~/.dotfiles/home/";
-      ezsh = "kate ~/.dotfiles/home/shell/default.nix";
+      # Directories open in Thunar; nano has no browsing mode.
+      enix = "nano ~/.dotfiles/flake.nix";
+      emod = "thunar ~/.dotfiles/system/";
+      euser = "thunar ~/.dotfiles/user/";
+      ehome = "thunar ~/.dotfiles/home/";
+      ezsh = "nano ~/.dotfiles/home/shell/default.nix";
 
       # ── Tools ──────────────────────────────────────────────
       ftp = "lftp";
@@ -209,5 +210,12 @@
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
+  };
+
+  # ── nano — default $EDITOR, replaces Kate ───────────────────────────────────
+  home.packages = [ pkgs.nano ];
+  home.sessionVariables = {
+    EDITOR = "nano";
+    VISUAL = "nano";
   };
 }

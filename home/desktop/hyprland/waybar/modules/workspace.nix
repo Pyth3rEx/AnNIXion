@@ -9,7 +9,6 @@
     window-rewrite-default = "󰊠";
     window-rewrite = {
       kitty = "󰆍";
-      konsole = "󰆍";
       onlyoffice = "󰏆";
       firefox = "󰈹";
       code = "󰨞";

@@ -95,7 +95,7 @@ in
     windowrule = [
       "opacity 1.0 override 1.0 override, match:fullscreen 1"
       "opacity 0.9 override 0.82 override, match:float 1"
-      "opacity 0.88 override 0.8 override, match:class ^(konsole)$"
+      "opacity 0.88 override 0.8 override, match:class ^(kitty)$"
     ];
 
     # Single click selects, focus follows mouse

@@ -71,7 +71,7 @@ in
     ./apps/fastfetch.nix
     ./shell
     ./desktop/file-visibility.nix
-    ./apps/konsole.nix
+    ./apps/kitty.nix
     ./desktop/window-raise.nix
     ./desktop/wallpaper-switch.nix
     ./desktop/hyprquickpaper.nix

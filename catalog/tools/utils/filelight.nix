@@ -1,16 +1,16 @@
 # Disk Usage Analyzer
 _: {
-  package = null; # ships with the desktop, not this module
-  name = "Filelight";
+  package = p: p.qdirstat; # nothing pulls this in implicitly once Plasma is gone
+  name = "QDirStat";
   genericName = "Disk Usage Analyzer";
-  description = "Filelight draws disk usage as concentric rings — a quick way to spot what is actually eating space on a drive.";
-  docs = "https://docs.kde.org/?application=filelight";
-  exec = "filelight";
+  description = "QDirStat draws disk usage as a treemap — a quick way to spot what is actually eating space on a drive.";
+  docs = "https://github.com/shundhammer/qdirstat";
+  exec = "qdirstat";
   launch = "gui"; # runs directly
   # Ships its own .desktop, which asks for the stock icon name;
   # the mark is installed under that name too or the launcher
   # falls through to an inherited theme.
-  aliases = [ "filelight" ];
+  aliases = [ "qdirstat" ];
   mark = {
     class = "utility";
     body = ''

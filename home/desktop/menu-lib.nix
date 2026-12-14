@@ -1,10 +1,11 @@
 # Exec= resolution shared by every surface that lists the kill-chain catalog
 # (apps-menu.nix's Plasma menu, hyprland/vicinae.nix's launcher)
 let
-  term = cmd: "konsole -e ${cmd}";
-  # -name sets WM_CLASS so annixion-raise and the task manager can tell this window from a plain Konsole.
-  termNamed = wmName: cmd: "konsole -name ${wmName} -e ${cmd}";
-  termHold = cmd: ''konsole -e zsh -c "export ANNIXION_NO_BANNER=1; ${cmd}; exec zsh"'';
+  # kitty takes the command directly — no "-e" needed.
+  term = cmd: "kitty ${cmd}";
+  # --class sets kitty's app_id/WM_CLASS so annixion-raise and the task manager can tell this window from a plain kitty.
+  termNamed = wmName: cmd: "kitty --class ${wmName} ${cmd}";
+  termHold = cmd: ''kitty zsh -c "export ANNIXION_NO_BANNER=1; ${cmd}; exec zsh"'';
 in
 homeDirectory: tool:
 let
