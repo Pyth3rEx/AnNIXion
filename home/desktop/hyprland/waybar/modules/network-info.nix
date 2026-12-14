@@ -2,6 +2,7 @@
 # instead of re-guessing interface types here — same source of truth the VPN
 # killswitch and the shell banner (home/shell/default.nix's annixion-tunnels) use
 #
+{ signal }:
 let
   moduleName = "custom/network-info";
   idxSuffixSh = ''
@@ -22,11 +23,6 @@ let
         type = "LAN"
         if (index(tunnels, " " iface " ")) {
           type = "VPN"
-          # Several providers (Mullvad, ProtonVPN, …) name WireGuard
-          # interfaces <country>-<city>-wg-<n>, e.g. ie-dub-wg-102 — same
-          # naming assumption the shell banner comment notes (home/shell/default.nix).
-          if (match(iface, /^[a-z][a-z]-/))
-            type = "VPN(" toupper(substr(iface, 1, 2)) ")"
         }
         else if (iface ~ /^wl/) type = "WiFi"
         else if (iface ~ /^(docker|br-|veth|virbr)/) type = "Docker"
@@ -42,6 +38,16 @@ let
       tunnels=" $(annixion-vpn-tunnels 2>/dev/null | tr '\n' ' ') "
     fi
   '';
+  # rows_file lets on-click-right reuse exec's cached addr_rows instead of recomputing it.
+  readIdxSh = ''
+    ${idxSuffixSh}
+    idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
+    rows_file="$XDG_RUNTIME_DIR/waybar-network-info-rows$idx_suffix"
+    idx=$(cat "$idx_file" 2>/dev/null)
+    case "$idx" in
+      "" | *[!0-9]*) idx=0 ;;
+    esac
+  '';
 in
 {
   "${moduleName}" = {
@@ -49,6 +55,8 @@ in
       ${tunnelsSh}
       ${defaultIfaceSh}
       ${addrRowsAwk}
+      ${readIdxSh}
+      printf '%s' "$addr_rows" > "$rows_file"
 
       proxy_rows=""
       for p in http_proxy https_proxy all_proxy; do
@@ -60,17 +68,6 @@ in
       done
 
       count=$(printf '%s\n' "$addr_rows" | grep -c .)
-
-      ${idxSuffixSh}
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
-      idx=$(cat "$idx_file" 2>/dev/null)
-      if [ -z "$idx" ]; then
-        idx=0
-      else
-        case "$idx" in
-          *[!0-9]*) idx=0 ;;
-        esac
-      fi
 
       if [ "$count" -eq 0 ]; then
         text="${icon}"
@@ -92,38 +89,17 @@ in
     format = "{}";
     return-type = "json";
     interval = 30;
-    signal = 9;
+    inherit signal;
     on-click = ''
-      ${idxSuffixSh}
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
-      idx=$(cat "$idx_file" 2>/dev/null)
-      if [ -z "$idx" ]; then
-        idx=0
-      else
-        case "$idx" in
-          *[!0-9]*) idx=0 ;;
-        esac
-      fi
+      ${readIdxSh}
       echo $((idx + 1)) > "$idx_file" 2>/dev/null
-      pkill -RTMIN+9 waybar
+      pkill -RTMIN+${toString signal} waybar
     '';
     on-click-right = ''
-      ${tunnelsSh}
-      ${defaultIfaceSh}
-      ${addrRowsAwk}
+      ${readIdxSh}
+      addr_rows=$(cat "$rows_file" 2>/dev/null)
       count=$(printf '%s\n' "$addr_rows" | grep -c .)
       [ "$count" -eq 0 ] && exit 0
-
-      ${idxSuffixSh}
-      idx_file="$XDG_RUNTIME_DIR/waybar-network-info-idx$idx_suffix"
-      idx=$(cat "$idx_file" 2>/dev/null)
-      if [ -z "$idx" ]; then
-        idx=0
-      else
-        case "$idx" in
-          *[!0-9]*) idx=0 ;;
-        esac
-      fi
 
       slots=$((count + 1))
       pos=$((idx % slots))

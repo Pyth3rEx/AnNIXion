@@ -1,3 +1,4 @@
+{ signal }:
 {
   "custom/offensive-mode" = {
     exec = ''
@@ -9,12 +10,12 @@
     '';
     return-type = "json";
     interval = 30;
-    signal = 8;
+    inherit signal;
     on-click = ''
       systemctl is-active --quiet annixion-offensive.service \
         && systemctl stop annixion-offensive.service \
         || systemctl start annixion-offensive.service
-      pkill -RTMIN+8 waybar
+      pkill -RTMIN+${toString signal} waybar
     '';
   };
 }
