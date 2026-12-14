@@ -21,7 +21,7 @@ pkgs.writeShellApplication {
   name = "annixion-vpn-run";
   runtimeInputs = [
     pkgs.systemd
-    pkgs.kdePackages.kdialog
+    pkgs.zenity
     detectTunnel
   ];
   text = ''
@@ -46,7 +46,7 @@ pkgs.writeShellApplication {
 
           fail() {
             MSG="$(${cfg.errorMessageCommand} 2>/dev/null || echo "$1")"
-            kdialog --title "${cfg.errorTitle}" --error "$MSG" 2>/dev/null || true
+            zenity --error --title "${cfg.errorTitle}" --text "$MSG" 2>/dev/null || true
             echo "annixion-vpn-run: $1" >&2
             exit 1
           }

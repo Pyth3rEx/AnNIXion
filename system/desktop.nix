@@ -53,7 +53,6 @@
       xarchiver
       galculator
       qdirstat
-      kdePackages.kwalletmanager
     ];
 
     # ── Default applications ──────────────────────────────────────────────
@@ -65,9 +64,5 @@
       "x-scheme-handler/unknown" = "firefox-osint.desktop";
       "text/markdown" = "annixion-glow.desktop";
     };
-
-    # ── KWallet ───────────────────────────────────────────────────────────
-    # Unlock the secret store on login.
-    security.pam.services.sddm.enableKwallet = lib.mkDefault true;
   };
 }
