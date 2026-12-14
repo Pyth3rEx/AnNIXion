@@ -54,7 +54,7 @@
         ./system/hyprland.nix
         ./system/firefox-profiles.nix
         ./system/branding.nix
-        ./system/xrdp.nix
+        ./system/hyperv-guest.nix
         ./system/security-tools.nix
         ./system/burp-ca.nix
         ./system/cve-report.nix
