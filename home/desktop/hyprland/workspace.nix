@@ -29,8 +29,23 @@ in
 
   qt = {
     enable = true;
-    platformTheme.name = "kde";
-    style.name = "breeze";
+    platformTheme.name = "gtk";
+    style.name = "gtk2";
+  };
+
+  gtk = {
+    enable = true;
+    theme = {
+      name = "Breeze-Dark";
+      package = pkgs.kdePackages.breeze-gtk;
+    };
+    iconTheme.name = "AnNIXion";
+    cursorTheme = {
+      name = "Nordzy-cursors";
+      package = pkgs.nordzy-cursor-theme;
+      size = 32;
+    };
+    colorScheme = "dark";
   };
 
   wayland.windowManager.hyprland.settings = {
