@@ -1,9 +1,8 @@
 # Hyprland Desktop
 
-Hyprland is offered at the login screen alongside KDE Plasma, not instead of it
-(#223). `services.displayManager.defaultSession` stays `plasmax11`, so Plasma is
-still what you get unless you pick Hyprland yourself, and the Hyper-V Enhanced
-Session path stays on Plasma regardless — xrdp drives its own session.
+Hyprland is the only desktop session, offered (and selected by default) at the
+login screen (#223 — originally offered alongside KDE Plasma; Plasma itself is
+gone now).
 
 Configuration lives in `home/desktop/hyprland/`, with the parts only root can
 set in `system/hyprland.nix`:
@@ -57,7 +56,7 @@ as not upstream.
 
 | Chord | Action |
 |---|---|
-| `SUPER` + `Q` | Konsole |
+| `SUPER` + `Q` | kitty |
 | `SUPER` + `R` | Vicinae launcher |
 | `SUPER` + `C` | Close the focused window |
 | `SUPER` + `V` | Toggle floating for the focused window |
@@ -69,28 +68,45 @@ as not upstream.
 | `SUPER` + `L` | Lock the session — **not** a Hyprland default, kept because hypridle otherwise only locks on timeout and before sleep |
 | `SUPER` + `SHIFT` + `D` | Open nwg-displays — **not** a Hyprland default, drag monitors into place and save; see [Monitors](#monitors) |
 | `SUPER` + `SHIFT` + `M` | Re-resolve workspace pins and per-monitor wallpaper by role — **not** a Hyprland default, run after plugging/unplugging a monitor; see [Monitors](#monitors) |
+| `SUPER` + `SHIFT` + `C` | AnNIXion control center (Wi-Fi, Bluetooth, killswitch) |
+| `SUPER` + `F1`…`F12` | Launch or focus an application — see [Launch or focus](#launch-or-focus) |
 | `SUPER` + `M` | End the session, back to SDDM |
 
-Nothing else is bound. Fullscreen, a file-manager key, the special "magic"
-workspace, `togglesplit`, `pseudo` and the media keys are all available in
-Hyprland and deliberately left unbound here — add the ones you want rather than
-inheriting someone else's muscle memory.
+Nothing else is bound. Fullscreen, the special "magic" workspace,
+`togglesplit`, `pseudo` and the media keys are all available in Hyprland and
+deliberately left unbound here — add the ones you want rather than inheriting
+someone else's muscle memory.
 
-### Coming from the Plasma session
+### Launch or focus
 
-`home/desktop/plasma/shortcuts.nix` keeps its own mapping, and the Hyprland
-session no longer mirrors it. The chords that changed:
+`SUPER` + `F1`…`F12` (`home/desktop/hyprland/binds.nix`) don't start a second
+copy of a running app. Each one calls `annixion-raise`
+(`home/desktop/window-raise.nix`), which matches a glob against every
+window's Hyprland `class`/`initialClass` (`hyprctl clients -j`), focuses the
+first hit, cycles through the rest on repeated presses, and only runs the
+command when nothing matches.
 
-| Plasma | Hyprland |
+| Key | Application |
 |---|---|
-| `Alt` + `F4` — close | `SUPER` + `C` |
-| `Meta` + `Return` — terminal | `SUPER` + `Q` |
-| `Alt` + `Space`, bare `Meta` — launcher | `SUPER` + `R` |
-| `Meta` + `Ctrl` + `N` — window to desktop | `SUPER` + `SHIFT` + `N` |
-| `Meta` + `Shift` + arrows — switch window | `SUPER` + arrows |
-| `Meta` + `Shift` + `E` — log out | `SUPER` + `M` |
-| `Meta` + `F` — fullscreen | unbound |
-| `Meta` + `F1`…`F12` — launch-or-focus apps | unbound; the bar's app drawer and the launcher cover it |
+| `F1` | kitty |
+| `F2` | kitty as root — red background, `sudo -i` |
+| `F3` | Thunar |
+| `F4` | Firefox — Red Team, with Burp Suite behind it |
+| `F5` | Firefox — OSINT |
+| `F6` | Firefox — Puppet Master |
+| `F7` | Burp Suite |
+| `F8` | Metasploit |
+| `F9` | Wireshark |
+| `F10` | Ghidra |
+| `F11` | VSCodium |
+| `F12` | Obsidian |
+
+That only works where the windows are distinguishable, and two cases are not
+by default. Every Firefox profile reports the same class — the desktop
+entries in `home/firefox/default.nix` set `MOZ_APP_REMOTINGNAME` per profile,
+which is what turns it into `firefox-red`, `firefox-osint`, `firefox-puppet`.
+Every kitty window reports `kitty` too, so the root and Metasploit terminals
+pass `--class kitty-root` / `--class kitty-msf` to set it explicitly.
 
 ### Adding your own
 
@@ -103,7 +119,7 @@ session no longer mirrors it. The chords that changed:
   wayland.windowManager.hyprland.settings = {
     bind = [
       "SUPER, F, fullscreen, 0"
-      "SUPER, E, exec, dolphin"
+      "SUPER, E, exec, thunar"
       "SUPER, S, togglespecialworkspace, magic"
     ];
 
@@ -228,7 +244,7 @@ mainBar, left to right:
 
 | Module | Behaviour |
 |---|---|
-| Distro drawer | The NixOS logo; opening it slides out Konsole, VSCodium, Obsidian, OnlyOffice, Dolphin and Firefox buttons |
+| Distro drawer | The NixOS logo; opening it slides out kitty, VSCodium, Obsidian, OnlyOffice, Thunar and Firefox buttons |
 | Storage | Disk and memory |
 | System | Temperature and CPU |
 | Connections drawer | Wi-Fi, wired and Bluetooth state. The wired pill tracks whichever ethernet NIC NetworkManager reports connected, not a fixed interface. Click the Wi-Fi pill for `nmtui`'s live scan (right-click for `nm-connection-editor`), the wired pill for `nm-connection-editor`, the Bluetooth one for `blueman-manager`; right-click Bluetooth to `rfkill toggle`, and scroll up/down on the Wi-Fi pill for `nmcli radio wifi on`/`off` |
@@ -322,6 +338,5 @@ by role at runtime instead.
 |---|---|
 | `tests/shell/hyprland-compositing.sh` | Blur, shadow and animations are off by default and that the `annixion.desktop.compositing` switch actually reaches `hyprland.conf` |
 | `tests/system/hyprland-session.nix` | Hyprland starts and answers over IPC, with the `cap_sys_nice` wrapper and hyprlock's PAM file in place |
-| `tests/shell/greeter-session.sh` | Hyprland's session file lands in SDDM's list, alongside Plasma rather than instead of it |
 
 See [Testing](testing.md) for how to run them.

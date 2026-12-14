@@ -37,8 +37,9 @@ location.
 
 Those assets are referenced from `~/.dotfiles/assets/…` at runtime. If the
 config isn't at `~/.dotfiles`, or the directory isn't owned by `operator`, the
-paths dangle and Plasma silently skips them. A fresh install from the current
-ISO clones to `~/.dotfiles` and `chown`s it to `operator` automatically.
+paths dangle and Hyprland silently skips them. A fresh install from the
+current ISO clones to `~/.dotfiles` and `chown`s it to `operator`
+automatically.
 
 ---
 
@@ -99,86 +100,6 @@ that starts and then dies on a missing symbol is usually this.
 
 Flakes only see git-tracked files. Run `git add` on the new file before
 `rebuild`. Editing an existing tracked file needs no `git add`.
-
----
-
-## Hyper-V Enhanced Session
-
-### I have no audio in the guest
-
-Two things have to be true, and the second one is easy to miss.
-
-The guest side is handled by `system/xrdp.nix`: Hyper-V emulates no sound
-card, so audio only travels over xrdp's redirection channel, which the module
-enables. See [Installation](installation.md#audio) for why that requires
-PulseAudio rather than PipeWire.
-
-The host side is not automatic. The Enhanced Session connection must be allowed
-to play the guest's audio on the host — in Hyper-V Manager, connect to the VM,
-choose **Show Options → Local Resources**, and direct audio playback to the
-local computer. Without it there is no channel to redirect into and the guest
-shows no audio device, however the guest is configured. The exact wording moves
-around between Windows versions.
-
-The setting is per connection, so check it again after connecting from a
-different machine or Windows profile. A console login has no redirection
-channel at all and will never have audio.
-
-### Reconnecting hangs, or vmconnect says to contact the admin
-
-Fixed in `system/xrdp.nix` — rebuild and the next login is clean. Generations
-before the fix set the operator account to linger, so `systemd --user` outlived
-the session it belonged to. It kept `graphical-session.target` active pointing
-at a `DISPLAY` that had gone away with the old X server, and the next login
-asked systemd for a Plasma session it already believed was running: Enhanced
-Session drops the connection, and a console login sits on the loading screen.
-
-To recover a machine still running an affected generation, log in on the
-console and clear the stale manager:
-
-```sh
-loginctl disable-linger operator
-loginctl terminate-user operator
-```
-
-Rebooting works too. Rebuilding clears the linger flag for good.
-
-If a reconnect fails after the fix, xrdp now logs to the journal — nixpkgs
-sends its log to `/dev/null` by default, so before this there was nothing to
-read:
-
-```sh
-journalctl -u xrdp -u xrdp-sesman -b
-```
-
-### Enhanced Session sits on the splash screen
-
-Because you are already logged in on the console.
-
-Plasma is one desktop per user, not one per session. Both logins share a
-single `systemd --user` manager and a single session bus, so whichever
-desktop started first owns `org.kde.KWin`. The second one's `kwin` is a
-`Type=dbus` unit waiting on a name it will never be given: systemd times the
-start job out after ninety seconds, restarts it, and repeats, while
-`startplasma-x11` waits on `org.kde.KSplash` for as long as you leave it
-there. The xrdp log says nothing, because nothing is wrong with the
-connection — it authenticates, gets its X server, and hands over to a
-desktop that never arrives.
-
-Ask who holds the name and the answer is the console session's compositor:
-
-```sh
-busctl --user list | grep org.kde.KWin
-```
-
-`system/xrdp.nix` now stops the running workspace before it starts its own,
-so connecting takes the desktop over and the console drops back to SDDM.
-On a generation without that fix, log out on the console, or clear it by
-hand from either session:
-
-```sh
-systemctl --user stop plasma-workspace.target graphical-session.target
-```
 
 ---
 

@@ -7,13 +7,13 @@ and how Burp interception and VPN enforcement are set up and overridden.
 
 ---
 
-## Desktop sessions
+## Desktop session
 
-Two are offered at the login screen: KDE Plasma, which is still the default, and
-Hyprland. Everything below — the `annixion-*` commands, the browser profiles,
-Burp interception and VPN enforcement — behaves the same in either one. What
-differs is the chrome: keybinds, the status bar, the launcher and the lock
-screen. See [Hyprland desktop](hyprland.md) for that session's reference.
+Hyprland is the only session, offered at the login screen (SDDM). Everything
+below — the `annixion-*` commands, the browser profiles, Burp interception
+and VPN enforcement — behaves the same regardless of what's on screen; what's
+specific to the chrome (keybinds, the status bar, the launcher and the lock
+screen) is in [Hyprland desktop](hyprland.md).
 
 ---
 

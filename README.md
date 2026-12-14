@@ -98,7 +98,7 @@ AnNIXion is an advanced distribution. The documentation assumes working knowledg
 
 | Guide | What it covers |
 |---|---|
-| [Installation](docs/installation.md) | Prerequisites, deployment, and Hyper-V Enhanced Session |
+| [Installation](docs/installation.md) | Prerequisites and deployment |
 | [Usage](docs/usage.md) | `annixion-*` commands, browser profiles, Burp, and VPN setup |
 | [Hyprland desktop](docs/hyprland.md) | Keybinds, the waybar modules, the launcher, and lock and idle |
 | [SysReptor](docs/sysreptor.md) | The self-hosted reporting platform, its report designs, and the `reptor` client |

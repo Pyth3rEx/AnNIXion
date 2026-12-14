@@ -180,8 +180,8 @@ See the [Zsh reference](zsh.md) for the full list of shell shortcuts and aliases
 │   └── support/                   # Installed system-wide but never shown
 │
 ├── system/                        # NixOS modules
-│   ├── desktop.nix                # Plasma 6 on X11, SDDM, KDE extras
-│   ├── xrdp.nix                   # Hyper-V guest support, Enhanced Session via vsock
+│   ├── desktop.nix                # Hyprland, SDDM
+│   ├── hyperv-guest.nix           # Hyper-V guest drivers (console session only)
 │   ├── security-tools.nix         # The system package set, taken from the catalog
 │   ├── burp-ca.nix                # annixion-burp-ca
 │   ├── core/                      # Boot, networking, nix, locale, audio, users
@@ -193,8 +193,8 @@ See the [Zsh reference](zsh.md) for the full list of shell shortcuts and aliases
 ├── home/                          # Home Manager — the operator's environment
 │   ├── default.nix                # Base user environment
 │   ├── firefox/                   # The four profiles, their policies and their theme
-│   ├── desktop/                   # Plasma (a file per surface), the menu, the icons
-│   ├── apps/                      # Konsole, VSCodium, OnlyOffice, fastfetch
+│   ├── desktop/                   # Hyprland (a file per surface), the menu, the icons
+│   ├── apps/                      # kitty, VSCodium, OnlyOffice, fastfetch
 │   └── shell/                     # Zsh, oh-my-posh and its theme
 │
 ├── iso/                           # Live installer ISO configuration
@@ -214,25 +214,9 @@ See the [Zsh reference](zsh.md) for the full list of shell shortcuts and aliases
 └── docs/                          # Extended documentation
 ```
 
-## Hyper-V Enhanced Session
+## Hyper-V
 
-> **Heads-up:** Hyper-V is the supported hypervisor through the 0.5 series. A
-> move to VMware as the primary target is planned for 0.6, at which point this
-> Enhanced Session path is expected to be retired. Nothing changes for 0.5.
-
-If deploying on Hyper-V, run this on the Windows host, then fully shut down the VM and reconnect:
-
-```powershell
-Set-VM -VMName "AnNIXion" -EnhancedSessionTransportType HvSocket
-Set-VMHost -EnableEnhancedSessionMode $true
-```
-
-Full clipboard, audio, and dynamic resolution will be available after reconnecting from Hyper-V Manager.
-
-### Audio
-
-Hyper-V emulates no sound card, so the guest has no audio hardware. Sound reaches the Windows host over xrdp’s redirection channel instead, which `system/xrdp.nix` enables with `services.xrdp.audio.enable`.
-
-That channel works through PulseAudio. xrdp redirects audio using `module-xrdp-sink` and `module-xrdp-source`, native PulseAudio modules. `pipewire-pulse` reimplements the PulseAudio protocol but cannot load them, and no PipeWire equivalent is packaged. The Hyper-V profile therefore disables PipeWire and runs PulseAudio, overriding the flake default. With no sound card in the guest, there’s no audio device for PipeWire to manage.
-
-Audio is available inside an Enhanced Session when the connection is configured to play the guest’s audio on the host. See the [FAQ](faq.md#i-have-no-audio-in-the-guest). A plain RDP or console login has no redirection channel, so the guest shows no audio device there.
+Hyper-V guest drivers load automatically (`system/hyperv-guest.nix`) — no
+Enhanced Session RDP path is offered or supported; log in at the console like
+any other install. Hyper-V emulates no sound card, so a Hyper-V guest has no
+audio device regardless.
