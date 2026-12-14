@@ -15,6 +15,7 @@
     ./vicinae.nix
     ./hyprlock.nix
     ./hypridle.nix
+    ./polkit.nix
   ];
 
   wayland.windowManager.hyprland = {

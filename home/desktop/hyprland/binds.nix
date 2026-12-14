@@ -1,6 +1,46 @@
 # Hyprland's own default chords — share/hypr/hyprland.lua in the package
 
 {
+  lib,
+  osConfig,
+  ...
+}:
+let
+  raise =
+    modsAndKey: pattern: command:
+    "${modsAndKey}, exec, annixion-raise \"${pattern}\" ${command}";
+
+  profileCfg = osConfig.annixion.firefox.profiles;
+
+  raiseBinds = [
+    # ── Heavy use ───────────────────────────────────────────
+    # TODO(PR3): konsole* -> kitty once the terminal swap lands.
+    (raise "$mod, F1" "konsole" "konsole")
+    (raise "$mod, F2" "konsole-root" "konsole -name konsole-root --profile Root -e sudo -i")
+    (raise "$mod, F3" "dolphin" "dolphin")
+  ]
+  ++ lib.optional profileCfg.redteam.enable (raise "$mod, F4" "firefox-red" "annixion-redteam")
+  ++ lib.optional profileCfg.osint.enable (
+    raise "$mod, F5" "firefox-osint"
+      ''env MOZ_APP_REMOTINGNAME=firefox-osint annixion-vpn-browser "OSINT"''
+  )
+  ++ lib.optional profileCfg.puppet.enable (
+    raise "$mod, F6" "firefox-puppet"
+      ''env MOZ_APP_REMOTINGNAME=firefox-puppet annixion-vpn-browser "Puppet Master"''
+  )
+  ++ [
+    (raise "$mod, F7" "burp*" "burpsuite")
+    (raise "$mod, F8" "konsole-msf" "konsole -name konsole-msf -e msfconsole")
+    (raise "$mod, F9" "wireshark" "wireshark")
+    # Java sets both WM_CLASS halves to StartupWMClass; Hyprland folds them into one string.
+    (raise "$mod, F10" "ghidra*" "ghidra")
+
+    # ── Work ────────────────────────────────────────────────
+    (raise "$mod, F11" "vscodium" "codium")
+    (raise "$mod, F12" "obsidian" "obsidian")
+  ];
+in
+{
   wayland.windowManager.hyprland.settings = {
     "$mod" = "SUPER";
     "$term" = "konsole";
@@ -43,12 +83,16 @@
       "$mod, Q, exec, $term"
       "$mod, R, exec, $launcher"
 
+      # Not a raise: annixion-cc is a toggle dialog, not a window to focus.
+      "$mod SHIFT, C, exec, annixion-cc"
+
       # Win + L style lock
       "$mod, L, exec, hyprlock"
 
       # Ends the compositor back to SDDM — switching to Plasma is a logout, not a reboot.
       "$mod, M, exit"
-    ];
+    ]
+    ++ raiseBinds;
 
     bindm = [
       "$mod, mouse:272, movewindow"
