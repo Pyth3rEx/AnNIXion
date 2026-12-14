@@ -34,10 +34,6 @@
 
     machine.wait_for_unit("multi-user.target")
 
-    # Session registration at SDDM (the "offered alongside Plasma" half of
-    # #223) is a fact about a built derivation, not something that needs a
-    # boot — tests/shell/greeter-session.sh checks it there.
-
     # ── The security wrapper Hyprland needs for SCHED_RR ────────────────────
     machine.succeed("getcap /run/wrappers/bin/Hyprland | grep -q cap_sys_nice")
 

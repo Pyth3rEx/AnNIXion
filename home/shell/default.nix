@@ -66,8 +66,8 @@
       # update runs) — annixion-nixpkgs-cooldown reapplies whatever policy
       # the wizard stored, "|| true" so a transient network hiccup there
       # doesn't also abort the rebuild that follows.
-      rebuild = "sudo nixos-rebuild switch --flake ~/.dotfiles#AnNIXion --impure && kbuildsycoca6";
-      upgrade = "nix flake update --flake ~/.dotfiles && (annixion-nixpkgs-cooldown || true) && sudo nixos-rebuild switch --flake ~/.dotfiles#AnNIXion --impure && kbuildsycoca6";
+      rebuild = "sudo nixos-rebuild switch --flake ~/.dotfiles#AnNIXion --impure";
+      upgrade = "nix flake update --flake ~/.dotfiles && (annixion-nixpkgs-cooldown || true) && sudo nixos-rebuild switch --flake ~/.dotfiles#AnNIXion --impure";
       update = "nix flake update --flake ~/.dotfiles && (annixion-nixpkgs-cooldown || true)";
 
       # ── Git ────────────────────────────────────────────────

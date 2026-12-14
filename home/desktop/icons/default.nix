@@ -65,11 +65,8 @@ let
     name: mark: "cp ${render name mark} $out/share/icons/AnNIXion/scalable/apps/annixion-${name}.svg"
   ) marks;
 
-  # An application that ships its own .desktop entry asks for the icon name
-  # that entry declares, and home/desktop/plasma.nix pins those entries on purpose:
-  # Plasma matches a window to its launcher by class, and only the stock name
-  # resolves. So each of these marks is installed under the stock name too —
-  # without it the launcher falls through to an inherited theme.
+  # A launcher matches windows to .desktop entries by stock icon name; marks are
+  # installed under that name too, or it falls through to an inherited theme.
   #
   # The list lives in the tool's own catalog file, beside the mark it aliases,
   # so an alias cannot outlive the mark it points at.

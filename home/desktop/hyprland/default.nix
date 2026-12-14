@@ -1,4 +1,4 @@
-# Hyprland desktop, offered alongside home/desktop/plasma
+# Hyprland desktop — the only session (#223).
 {
   lib,
   ...

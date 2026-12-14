@@ -83,11 +83,12 @@ catalog_exec=$(jq -r '.tools.vscodium.exec' "$dump" 2>/dev/null)
 report "$([ "$catalog_exec" = "codium" ] && echo 0 || echo 1)" \
   "the menu entry runs the wrapper" "catalog exec is ${catalog_exec:-<unset>}"
 
-shortcut=$(grep -c 'raise "Meta+F11" "VSCodium" "vscodium" "codium"' \
-  home/desktop/plasma/shortcuts.nix)
+# shellcheck disable=SC2016 # single-quoted on purpose: \$mod is a literal grep pattern, not a shell expansion
+shortcut=$(grep -c 'raise "\$mod, F11" "vscodium" "codium"' \
+  home/desktop/hyprland/binds.nix)
 report "$([ "$shortcut" -eq 1 ] && echo 0 || echo 1)" \
   "the Meta+F11 shortcut runs the wrapper" \
-  "shortcuts.nix does not launch the bare 'codium'"
+  "binds.nix does not launch the bare 'codium'"
 
 echo
 if [ "$fails" -gt 0 ]; then

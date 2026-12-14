@@ -34,8 +34,7 @@ in
   };
 
   # ── Greeter ───────────────────────────────────────────────────────────────
-  # plasma6.nix also sets this with mkDefault, so mkDefault here is a conflict
-  # rather than an override. 900 beats it while still yielding to a plain
+  # 900 beats an upstream mkDefault while still yielding to a plain
   # assignment in user/configuration.nix.
   services.displayManager.sddm.theme = lib.mkOverride 900 "annixion";
   environment.systemPackages = [ branding.sddmTheme ];
