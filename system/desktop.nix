@@ -48,12 +48,11 @@
       desktopManager.plasma6.enable = lib.mkDefault true;
     };
 
-    # ── KDE extras not pulled in automatically ────────────────────────────
+    # ── Extras not pulled in automatically ─────────────────────────────────
     environment.systemPackages = with pkgs; [
-      kdePackages.kate
-      kdePackages.ark
-      kdePackages.kcalc
-      kdePackages.filelight
+      xarchiver
+      galculator
+      qdirstat
       kdePackages.kwalletmanager
     ];
 

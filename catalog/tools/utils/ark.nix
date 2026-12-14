@@ -1,16 +1,16 @@
 # Archive Manager
 _: {
-  package = null; # ships with the desktop, not this module
-  name = "Ark";
+  package = p: p.xarchiver; # nothing pulls this in implicitly once Plasma is gone
+  name = "Xarchiver";
   genericName = "Archive Manager";
-  description = "Ark opens, creates and extracts zip, tar, 7z and most other archive formats through a graphical browser.";
-  docs = "https://docs.kde.org/?application=ark";
-  exec = "ark";
+  description = "Xarchiver opens, creates and extracts zip, tar, 7z and most other archive formats through a lightweight, DE-agnostic browser.";
+  docs = "https://github.com/ib/xarchiver";
+  exec = "xarchiver";
   launch = "gui"; # runs directly
   # Ships its own .desktop, which asks for the stock icon name;
   # the mark is installed under that name too or the launcher
   # falls through to an inherited theme.
-  aliases = [ "ark" ];
+  aliases = [ "xarchiver" ];
   mark = {
     class = "utility";
     body = ''

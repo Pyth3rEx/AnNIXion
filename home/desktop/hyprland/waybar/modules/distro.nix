@@ -6,7 +6,7 @@
   };
   "custom/terminal" = {
     format = "󰆍";
-    on-click = "konsole";
+    on-click = "kitty";
     tooltip = false;
   };
   "custom/code" = {
@@ -26,7 +26,7 @@
   };
   "custom/files" = {
     format = "󰉋";
-    on-click = "dolphin";
+    on-click = "thunar";
     tooltip = false;
   };
   "custom/browser" = {
