@@ -1,5 +1,5 @@
-# annixion-cc — a zenity control center for Wi-Fi, Bluetooth and the
-# network killswitch.
+# annixion-cc — a zenity control center for Wi-Fi, Bluetooth, the network
+# killswitch and VPN connections.
 {
   pkgs,
   osConfig,
@@ -9,6 +9,7 @@
 
 let
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
+  vpnEnabled = osConfig.annixion.vpnEnforcement.enable or false;
 
   # ── Control center UI ─────────────────────────────────────────────────
   controlCenter = pkgs.writeShellApplication {
@@ -52,7 +53,7 @@ let
               "wifi"       "Wi-Fi         [$WIFI]" \
               "bt"         "Bluetooth     [$BT]" \
               "killswitch" "Network Killswitch" \
-      ${lib.optionalString offensiveEnabled "        \"offensive\"  \"Offensive Net [$OFFENSIVE]\" \\\n"}        2>/dev/null) || exit 0
+      ${lib.optionalString offensiveEnabled "        \"offensive\"  \"Offensive Net [$OFFENSIVE]\" \\\n"}${lib.optionalString vpnEnabled "        \"vpn\"        \"VPN\"                       \\\n"}        2>/dev/null) || exit 0
 
             case "$CHOICE" in
               wifi)
@@ -86,6 +87,42 @@ let
                               && systemctl start annixion-offensive.service
                           fi
                           ;;''}
+              ${lib.optionalString vpnEnabled ''
+                    vpn)
+                              STATUS=$(annixion-vpn-status 2>&1 || true)
+                              PROFILES=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null \
+                                | awk -F: '$2 ~ /^(vpn|wireguard|openvpn)$/{print $1}')
+                              ACTIVE=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null \
+                                | awk -F: '$2 ~ /^(vpn|wireguard|openvpn)$/{print $1}')
+
+                              ARGS=()
+                              while IFS= read -r name; do
+                                [ -z "$name" ] && continue
+                                if printf '%s\n' "$ACTIVE" | grep -qxF "$name"; then
+                                  ARGS+=("disconnect:$name" "Disconnect: $name")
+                                else
+                                  ARGS+=("connect:$name" "Connect: $name")
+                                fi
+                              done <<<"$PROFILES"
+
+                              if [ "''${#ARGS[@]}" -eq 0 ]; then
+                                zenity --info --title "VPN" \
+                                  --text "No NetworkManager VPN connections configured.
+
+                $STATUS" 2>/dev/null || true
+                              else
+                                VSEL=$(zenity --list \
+                                  --title "VPN" --text "$STATUS" \
+                                  --column "tag" --column "Entry" --hide-column 1 --print-column 1 \
+                                  "''${ARGS[@]}" 2>/dev/null) || exit 0
+                                VACT="''${VSEL%%:*}"
+                                VPROF="''${VSEL#*:}"
+                                case "$VACT" in
+                                  connect) nmcli connection up "$VPROF" ;;
+                                  disconnect) nmcli connection down "$VPROF" ;;
+                                esac
+                              fi
+                              ;;''}
             esac
     '';
   };
