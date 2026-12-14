@@ -1,5 +1,9 @@
 # Replaces home-manager's own waybar.service
-{ pkgs }:
+{
+  pkgs,
+  lib,
+  signals,
+}:
 pkgs.writeShellApplication {
   name = "annixion-waybar-launch";
   runtimeInputs = [
@@ -37,7 +41,7 @@ pkgs.writeShellApplication {
     }
     trap cleanup TERM INT
 
-    trap "" RTMIN+8 RTMIN+9
+    trap "" ${lib.concatMapStringsSep " " (s: "RTMIN+${toString s}") (builtins.attrValues signals)}
 
     desired_layout() {
       local names primary

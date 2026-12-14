@@ -26,18 +26,39 @@
   };
   "custom/network-wired" = {
     exec = ''
-      rows=$(nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | awk -F: '$2=="ethernet"')
-      active=$(printf '%s\n' "$rows" | awk -F: '$3=="connected"{print;exit}')
-      pending=$(printf '%s\n' "$rows" | awk -F: '$3 ~ /^connecting/{print;exit}')
+      # Three single-field queries, correlated by position: nmcli -t's colon-escaping breaks awk -F:.
+      devs=$(nmcli -g DEVICE device status 2>/dev/null)
+      types=$(nmcli -g TYPE device status 2>/dev/null)
+      states=$(nmcli -g STATE device status 2>/dev/null)
+
+      active=""
+      pending=""
+      i=0
+      while IFS= read -r dev; do
+        i=$((i + 1))
+        [ -z "$dev" ] && continue
+        type=$(printf '%s\n' "$types" | sed -n "''${i}p")
+        [ "$type" = "ethernet" ] || continue
+        state=$(printf '%s\n' "$states" | sed -n "''${i}p")
+        case "$state" in
+          connected)
+            active="$dev"
+            break
+            ;;
+          connecting*)
+            [ -z "$pending" ] && pending="$dev"
+            ;;
+        esac
+      done <<EOF
+      $devs
+      EOF
 
       if [ -n "$active" ]; then
-        dev=$(printf '%s' "$active" | cut -d: -f1)
-        ip=$(ip -4 -o addr show "$dev" scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
-        jq -nc --arg dev "$dev" --arg ip "''${ip:-no address}" \
+        ip=$(ip -4 -o addr show "$active" scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
+        jq -nc --arg dev "$active" --arg ip "''${ip:-no address}" \
           '{text: "󰌗", class: "ethernet", tooltip: "\($dev) (\($ip))"}'
       elif [ -n "$pending" ]; then
-        dev=$(printf '%s' "$pending" | cut -d: -f1)
-        jq -nc --arg dev "$dev" '{text: "󱘖", class: "linked", tooltip: "\($dev): negotiating"}'
+        jq -nc --arg dev "$pending" '{text: "󱘖", class: "linked", tooltip: "\($dev): negotiating"}'
       else
         printf '{"text":"󰈂","class":"disconnected","tooltip":"No ethernet link"}'
       fi

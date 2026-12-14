@@ -14,10 +14,16 @@ let
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
   compositing = osConfig.annixion.desktop.compositing;
 
+  # Every RT signal a waybar custom module uses, allocated once; launcher.nix's trap list derives from this.
+  waybarSignals = {
+    offensiveMode = 8;
+    networkInfo = 9;
+  };
+
   powerProfilesDaemonModule = import ./modules/power-profiles-daemon.nix;
   workspaceModule = import ./modules/workspace.nix;
   idleInhibitorModule = import ./modules/idle-inhibitor.nix;
-  offensiveModeModule = import ./modules/offensive-mode.nix;
+  offensiveModeModule = import ./modules/offensive-mode.nix { signal = waybarSignals.offensiveMode; };
   groupsModule = import ./modules/groups.nix;
   distroModule = import ./modules/distro.nix;
   storageModule = import ./modules/storage.nix;
@@ -25,7 +31,7 @@ let
   audioModule = import ./modules/audio.nix;
   mprisModule = import ./modules/mpris.nix;
   connectionsModule = import ./modules/connections.nix;
-  networkInfoModule = import ./modules/network-info.nix;
+  networkInfoModule = import ./modules/network-info.nix { signal = waybarSignals.networkInfo; };
   batteryModule = import ./modules/battery.nix;
   languageModule =
     (import ./modules/language.nix {
@@ -48,7 +54,10 @@ let
     "idle_inhibitor"
   ];
 
-  launcher = import ./launcher.nix { inherit pkgs; };
+  launcher = import ./launcher.nix {
+    inherit pkgs lib;
+    signals = waybarSignals;
+  };
 in
 
 {
