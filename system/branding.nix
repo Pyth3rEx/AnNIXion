@@ -39,12 +39,15 @@ in
   services.displayManager.sddm.theme = lib.mkOverride 900 "annixion";
 
   # QML modules the reskinned Breeze theme (branding/default.nix) imports at runtime.
-  services.displayManager.sddm.extraPackages = with pkgs.kdePackages; [
-    plasma-workspace
-    libplasma
-    kirigami
-    qqc2-desktop-style
-  ];
+  services.displayManager.sddm.extraPackages =
+    with pkgs.kdePackages;
+    [
+      plasma-workspace
+      libplasma
+      kirigami
+      qqc2-desktop-style
+    ]
+    ++ [ pkgs.qt6.qt5compat ]; # Qt5Compat.GraphicalEffects
 
   environment.systemPackages = [ branding.sddmTheme ];
 }
