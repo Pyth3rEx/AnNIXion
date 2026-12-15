@@ -71,9 +71,12 @@
     format = "󰂯";
     format-connected = "󰂱";
     format-disabled = "󰂲";
+    # Without this, no adapter fell through to plain `format` — reading as "connected" (green).
+    format-no-controller = "󰂲";
     tooltip-format = "{controller_alias} {status}";
     tooltip-format-connected = "󰐻  {num_connections} Connected:\n{device_enumerate}";
     tooltip-format-enumerate-connected-battery = "󰂱  {device_alias} (󰠠  {device_battery_percentage}%)";
+    tooltip-format-no-controller = "No Bluetooth adapter";
     on-click = "blueman-manager";
     on-click-right = "rfkill toggle bluetooth";
   };
