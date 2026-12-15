@@ -13,6 +13,7 @@ let
   keyboardFallbackName = config.annixion.desktop.hyprland.waybar.keyboardFallbackName;
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
   vpnEnabled = osConfig.annixion.vpnEnforcement.enable or false;
+  powerProfilesEnabled = osConfig.services.power-profiles-daemon.enable or false;
   compositing = osConfig.annixion.desktop.compositing;
 
   # Every RT signal a waybar custom module uses, allocated once; launcher.nix's trap list derives from this.
@@ -46,16 +47,18 @@ let
   trayNotifModule = import ./modules/tray-notif.nix;
 
   centerModules =
-    powerProfilesDaemonModule
+    lib.optionalAttrs powerProfilesEnabled powerProfilesDaemonModule
     // workspaceModule
     // idleInhibitorModule
     // lib.optionalAttrs offensiveEnabled offensiveModeModule;
 
-  centerModulesOrder = lib.optional offensiveEnabled "custom/offensive-mode" ++ [
-    "power-profiles-daemon"
-    "hyprland/workspaces"
-    "idle_inhibitor"
-  ];
+  centerModulesOrder =
+    lib.optional offensiveEnabled "custom/offensive-mode"
+    ++ lib.optional powerProfilesEnabled "power-profiles-daemon"
+    ++ [
+      "hyprland/workspaces"
+      "idle_inhibitor"
+    ];
 
   launcher = import ./launcher.nix {
     inherit pkgs lib;
