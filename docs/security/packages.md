@@ -1,6 +1,6 @@
 # Packages — AnNIXion 0.5.1
 
-`2026-12-07 19:18 UTC` · 2253 packages in the installed closure · 2701 store paths · 25.53 GiB
+`2026-12-15 01:40 UTC` · 2253 packages in the installed closure · 2701 store paths · 25.53 GiB
 
 [← index](README.md) · [CVEs](cves.md) · [apps](apps.md)
 
@@ -69,7 +69,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `audit` | `4.2.1` | GNU General Public License v2.0 or later | [@LordGrimmauld](https://github.com/LordGrimmauld) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) |  |  |
 | `aurorae` | `6.6.6` | *unresolved* | *unresolved* |  |  |
 | `autopsy` | `4.22.1` | Apache License 2.0, IBM Public License v1.0, GNU Lesser General Public License v3.0 only, GNU Lesser General Public License v2.1 only, zlib License, Do What The F*ck You Want To Public License, BSD 3-clause "New" or "Revised" License, Creative Commons Attribution 3.0, MIT License, GNU General Public License v2.0 only | [@zebreus](https://github.com/zebreus) |  |  |
-| `avahi` | `0.8` | GNU Library General Public License v2 or later | **none** | 4 |  |
+| `avahi` | `0.8` | GNU Library General Public License v2 or later | **none** | 6 |  |
 | `aws-c-auth` | `1.0.0` | Apache License 2.0 | [@r-burns](https://github.com/r-burns) |  |  |
 | `aws-c-cal` | `1.0.0` | Apache License 2.0 | **none** |  |  |
 | `aws-c-common` | `1.0.0` | Apache License 2.0 | [@r-burns](https://github.com/r-burns) |  |  |
@@ -309,7 +309,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `filelight` | `26.04.3` | *unresolved* | *unresolved* |  |  |
 | `find-xml-catalogs-hook` | `26.05pre-git` | *unresolved* | *unresolved* |  |  |
 | `findutils` | `4.10.0` | GNU General Public License v3.0 or later | [@mdaniels5757](https://github.com/mdaniels5757) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) |  |  |
-| `firefox` | `160.0` | Mozilla Public License 2.0 | [@booxter](https://github.com/booxter) [@mweinelt](https://github.com/mweinelt) | 125 |  |
+| `firefox` | `160.0` | Mozilla Public License 2.0 | [@booxter](https://github.com/booxter) [@mweinelt](https://github.com/mweinelt) | 132 |  |
 | `firefox-unwrapped` | `160.0` | Mozilla Public License 2.0 | [@booxter](https://github.com/booxter) [@mweinelt](https://github.com/mweinelt) |  |  |
 | `firmware` | `` | *unresolved* | *unresolved* |  |  |
 | `flac` | `1.5.0` | BSD 3-clause "New" or "Revised" License, GNU Free Documentation License v1.3 or later, GNU General Public License v2.0 or later, GNU Lesser General Public License v2.1 or later | [@ruuda](https://github.com/ruuda) | 2 |  |
@@ -592,7 +592,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `icu4c` | `76.1` | *unresolved* | *unresolved* |  |  |
 | `icu4c` | `78.3` | *unresolved* | *unresolved* |  |  |
 | `ijs` | `10.08.0` | GNU General Public License v3.0 or later | **none** |  |  |
-| `imagemagick` | `7.1.2-35` | Apache License 2.0 | [@dotlambda](https://github.com/dotlambda) [@rhendric](https://github.com/rhendric) [@faukah](https://github.com/faukah) | 16 |  |
+| `imagemagick` | `7.1.2-35` | Apache License 2.0 | [@dotlambda](https://github.com/dotlambda) [@rhendric](https://github.com/rhendric) [@faukah](https://github.com/faukah) | 28 |  |
 | `imath` | `3.2.2` | BSD 3-clause "New" or "Revised" License | [@paperdigits](https://github.com/paperdigits) |  |  |
 | `inetutils` | `2.7` | GNU General Public License v3.0 or later | **none** | 1 |  |
 | `inih` | `62` | BSD 3-clause "New" or "Revised" License | **none** |  |  |
@@ -866,7 +866,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `libimagequant` | `4.4.1` | GNU General Public License v3.0 or later | [@sphaugh](https://github.com/sphaugh) |  |  |
 | `libimobiledevice` | `1.4.0` | GNU Lesser General Public License v2.1 or later | [@RossComputerGuy](https://github.com/RossComputerGuy) |  |  |
 | `libimobiledevice-glue` | `1.3.2` | GNU Lesser General Public License v2.1 or later | **none** |  |  |
-| `libinput` | `1.31.3` | MIT License | [@jtojnar](https://github.com/jtojnar) [@Hythera](https://github.com/Hythera) [@hesiod](https://github.com/hesiod) | 1 |  |
+| `libinput` | `1.31.3` | MIT License | [@jtojnar](https://github.com/jtojnar) [@Hythera](https://github.com/Hythera) [@hesiod](https://github.com/hesiod) |  |  |
 | `libipt` | `2.2` | BSD 3-clause "New" or "Revised" License | **none** |  |  |
 | `libjack2` | `1.9.22` | GNU General Public License v2.0 or later | **none** |  |  |
 | `libjpeg-turbo` | `3.1.4` | *unresolved* | *unresolved* | 1 |  |
@@ -1030,7 +1030,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `lilv` | `0.26.4` | MIT License | **none** |  |  |
 | `limesuite` | `23.11.0` | Apache License 2.0 | [@markuskowa](https://github.com/markuskowa) |  |  |
 | `link` | `` | *unresolved* | *unresolved* |  |  |
-| `linux` | `6.18.63` | GNU General Public License v2.0 only | [@thoughtpolice](https://github.com/thoughtpolice) [@alyssais](https://github.com/alyssais) [@K900](https://github.com/K900) [@Ma27](https://github.com/Ma27) [@zowoq](https://github.com/zowoq) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 1250 |  |
+| `linux` | `6.18.63` | GNU General Public License v2.0 only | [@thoughtpolice](https://github.com/thoughtpolice) [@alyssais](https://github.com/alyssais) [@K900](https://github.com/K900) [@Ma27](https://github.com/Ma27) [@zowoq](https://github.com/zowoq) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 2100 |  |
 | `linux-6.18.63-modules` | `` | *unresolved* | *unresolved* |  |  |
 | `linux-headers` | `6.18.7` | *unresolved* | *unresolved* |  |  |
 | `linux-pam` | `1.7.2` | BSD 3-clause "New" or "Revised" License | **none** |  |  |
@@ -1329,7 +1329,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `popt` | `1.19` | MIT License | [@alyssais](https://github.com/alyssais) |  |  |
 | `potrace` | `1.16` | GNU General Public License v2.0 | [@pSub](https://github.com/pSub) |  |  |
 | `powerdevil` | `6.6.6` | *unresolved* | *unresolved* |  |  |
-| `powershell` | `7.6.5` | MIT License | [@wegank](https://github.com/wegank) | 3 |  |
+| `powershell` | `7.6.5` | MIT License | [@wegank](https://github.com/wegank) | 7 |  |
 | `ppp` | `2.5.2` | BSD 4-clause "Original" or "Old" License, Public Domain, GNU General Public License v2.0 only, GNU Library General Public License v2 | [@stv0g](https://github.com/stv0g) |  |  |
 | `pre-switch-checks` | `` | *unresolved* | *unresolved* |  |  |
 | `prison` | `6.26.0` | *unresolved* | *unresolved* |  |  |
@@ -1909,7 +1909,7 @@ Everything on a running system, including transitive dependencies nobody chose d
 | `speech-dispatcher` | `0.12.1` | *unresolved* | *unresolved* |  |  |
 | `speex` | `1.2.1` | BSD 3-clause "New" or "Revised" License | **none** | 1 |  |
 | `speexdsp` | `1.2.1` | BSD 3-clause "New" or "Revised" License | **none** |  |  |
-| `sqlite` | `3.53.3` | Public Domain | [@np](https://github.com/np) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 11 |  |
+| `sqlite` | `3.53.3` | Public Domain | [@np](https://github.com/np) [@balsoft](https://github.com/balsoft) [@andir](https://github.com/andir) [@leona-ya](https://github.com/leona-ya) [@pyrox0](https://github.com/pyrox0) | 12 |  |
 | `squashfuse` | `0.6.3` | BSD 2-clause "Simplified" License | **none** |  |  |
 | `sratom` | `0.6.22` | MIT License | **none** |  |  |
 | `srec2bin` | `1.51` | GNU General Public License v3.0 only | **none** |  |  |
