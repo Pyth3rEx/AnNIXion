@@ -26,6 +26,20 @@ let
         ${lib.concatMapStringsSep "\n        " (p: "\"${p}\"") wallpapers.secondaries}
       )
 
+      # exec-once can fire before every output finishes its EDID/mode handshake.
+      # Wait for two consecutive reads to agree on the connected count.
+      prev_count=""
+      tries=10
+      while [ "$tries" -gt 0 ]; do
+        cur_count=$(hyprctl monitors -j | jq 'length')
+        if [ -n "$cur_count" ] && [ "$cur_count" = "$prev_count" ]; then
+          break
+        fi
+        prev_count="$cur_count"
+        tries=$((tries - 1))
+        sleep 0.5
+      done
+
       names=$(hyprctl monitors -j | jq -r '.[].name' | sort)
       [ -z "$names" ] && exit 0
 
