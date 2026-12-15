@@ -158,7 +158,7 @@ in
         {
           monitor = "";
           path = "${mark}";
-          size = "160, 160";
+          size = 160;
           border_size = 0;
           rounding = 0;
           position = "-50, 40";
@@ -168,7 +168,7 @@ in
         {
           monitor = "";
           path = "${kbdIcon}";
-          size = "24, 18";
+          size = 24;
           border_size = 0;
           rounding = 0;
           position = "-20, -48";
