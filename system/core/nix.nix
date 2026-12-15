@@ -1,10 +1,14 @@
 # Flakes, and the garbage collection that stops old generations piling up.
 {
   lib,
+  pkgs,
   ...
 }:
 
 {
+  # nixpkgs's own default nix.package tracks nixVersions.stable, a release behind latest.
+  nix.package = lib.mkDefault pkgs.nixVersions.latest;
+
   nix.settings.experimental-features = lib.mkDefault [
     "nix-command"
     "flakes"
