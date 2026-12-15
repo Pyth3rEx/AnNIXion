@@ -138,7 +138,10 @@ let
   };
 in
 {
-  home.packages = [ pkgs.vicinae ];
+  home.packages = [
+    pkgs.vicinae
+    pkgs.pulseaudio
+  ];
 
   wayland.windowManager.hyprland.settings = {
     layerrule = [
