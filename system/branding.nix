@@ -37,5 +37,14 @@ in
   # 900 beats an upstream mkDefault while still yielding to a plain
   # assignment in user/configuration.nix.
   services.displayManager.sddm.theme = lib.mkOverride 900 "annixion";
+
+  # QML modules the reskinned Breeze theme (branding/default.nix) imports at runtime.
+  services.displayManager.sddm.extraPackages = with pkgs.kdePackages; [
+    plasma-workspace
+    libplasma
+    kirigami
+    qqc2-desktop-style
+  ];
+
   environment.systemPackages = [ branding.sddmTheme ];
 }
