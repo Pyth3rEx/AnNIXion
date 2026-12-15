@@ -19,8 +19,8 @@ _: {
       extSrc = p.fetchFromGitHub {
         owner = "Adaptix-Framework";
         repo = "Extension-Kit";
-        rev = "9413caf85fd83272f5866ef42f9e7ed8db9987d6"; # Latest @ 24/09/2026
-        sha256 = "XkFLT910GkVUcwMNI5u3QndHn+qgSQsXtCDeZrluLPA=";
+        rev = "31283a722d0254df0e0db9d8c30d1bffba365466"; # Latest @ 15/12/2026
+        sha256 = "sha256-Ru6jb+CkZQ7DFFESk7KbHTXCc95Ldh1WICePcRYfy5M=";
       };
 
       # Operator console. KDDockWidgets, qlementine and Konsole ride along under
