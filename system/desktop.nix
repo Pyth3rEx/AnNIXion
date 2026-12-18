@@ -42,12 +42,13 @@
       # explicit rather than reverting to the SDDM default.
       displayManager.sddm.wayland.enable = false;
 
-      # desktopManager.plasma6 used to default both of these on; Hyprland's
-      # own NixOS module carries no such default, so without this, USB
-      # mounting (through Thunar) and the waybar battery module both
-      # silently stop working.
+      # desktopManager.plasma6 used to default all three of these on;
+      # Hyprland's own NixOS module carries no such default, so without
+      # this, USB mounting (through Thunar), the waybar battery module and
+      # Thunar's removable-device sidebar all silently stop working.
       udisks2.enable = lib.mkDefault true;
       upower.enable = lib.mkDefault true;
+      gvfs.enable = lib.mkDefault true;
     };
 
     # ── Extras not pulled in automatically ─────────────────────────────────

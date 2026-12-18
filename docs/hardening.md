@@ -58,12 +58,16 @@ Three of the obvious next steps break things AnNIXion depends on:
 - **`rp_filter = 1`** — strict reverse-path filtering drops the asymmetric paths
   a policy-routed WireGuard tunnel creates.
 
-`udisks2`, `upower`, wifi and `xdg.portal` stay enabled: USB mounting through
-Thunar, the waybar battery module, wireless on laptop installs, and the
-portal the GTK and Flatpak file choosers go through. `udisks2` and `upower`
-need an explicit `lib.mkDefault true` in `system/desktop.nix` now —
-`desktopManager.plasma6` used to default both on, and Hyprland's own module
-carries no such default. `xdg.portal` is still set at normal priority by
+`udisks2`, `upower`, `gvfs`, wifi and `xdg.portal` stay enabled: USB mounting
+through Thunar, the waybar battery module, wireless on laptop installs, and
+the portal the GTK and Flatpak file choosers go through. `udisks2`, `upower`
+and `gvfs` need an explicit `lib.mkDefault true` in `system/desktop.nix` now —
+`desktopManager.plasma6` used to default all three on, and Hyprland's own
+module carries no such default. Without `gvfs` specifically, Thunar's sidebar
+never lists removable devices and nothing auto-mounts, even with `udisks2`
+running — `udisks2` only exposes the D-Bus API, and GTK/GIO apps only read it
+through `gvfs`'s udisks2 volume monitor. `xdg.portal` is still set at normal
+priority by
 Hyprland's own NixOS module, so priority 900 cannot move it in any case — it
 would take `mkForce`, and the result would be a broken file chooser. `polkit`
 and `pkexec` stay because `hyprpolkitagent` needs them for privileged
