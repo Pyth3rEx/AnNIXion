@@ -8,18 +8,18 @@
     settings = {
       general = {
         lock_cmd = "pidof hyprlock || hyprlock";
-        before_sleep_cmd = "hyprlock";
+        before_sleep_cmd = ''[ -e "''${XDG_RUNTIME_DIR:-/tmp}/annixion-idle-inhibit" ] || hyprlock'';
         after_sleep_cmd = "hyprctl dispatch dpms on";
       };
 
       listener = [
         {
           timeout = 600;
-          on-timeout = "hyprlock";
+          on-timeout = ''[ -e "''${XDG_RUNTIME_DIR:-/tmp}/annixion-idle-inhibit" ] || hyprlock'';
         }
         {
           timeout = 900;
-          on-timeout = "hyprctl dispatch dpms off";
+          on-timeout = ''[ -e "''${XDG_RUNTIME_DIR:-/tmp}/annixion-idle-inhibit" ] || hyprctl dispatch dpms off'';
           on-resume = "hyprctl dispatch dpms on";
         }
       ];

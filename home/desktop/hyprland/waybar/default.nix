@@ -21,11 +21,12 @@ let
     offensiveMode = 8;
     networkInfo = 9;
     vpn = 10;
+    idleInhibitor = 11;
   };
 
   powerProfilesDaemonModule = import ./modules/power-profiles-daemon.nix;
   workspaceModule = import ./modules/workspace.nix;
-  idleInhibitorModule = import ./modules/idle-inhibitor.nix;
+  idleInhibitorModule = import ./modules/idle-inhibitor.nix { signal = waybarSignals.idleInhibitor; };
   offensiveModeModule = import ./modules/offensive-mode.nix { signal = waybarSignals.offensiveMode; };
   groupsModule = import ./modules/groups.nix;
   distroModule = import ./modules/distro.nix;
@@ -57,7 +58,7 @@ let
     ++ lib.optional powerProfilesEnabled "power-profiles-daemon"
     ++ [
       "hyprland/workspaces"
-      "idle_inhibitor"
+      "custom/idle-inhibitor"
     ];
 
   launcher = import ./launcher.nix {
