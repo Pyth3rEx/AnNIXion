@@ -290,7 +290,7 @@ rather than something to remember:
 
 | Event | Effect |
 |---|---|
-| Issue opened | Added to the board as **Backlog**, labelled `needs triage`, put on the furthest milestone. Priority and Size are read from the issue form. |
+| Issue opened | Added to the board as **Backlog**, labelled `needs triage`, put on the furthest milestone. Priority and Size are read from the issue form; Type is read from the template's own label. |
 | `needs triage` removed | **Up next** if the issue sits on the nearest open milestone, otherwise **Ready** — only if the issue is still in Backlog, so triaging something already underway does not pull it back |
 | Milestone set or cleared | **Up next** or **Ready**, by the same rule — only from those two columns, so scoping a release never drags back work already underway |
 | Issue assigned | **In progress** |
@@ -362,6 +362,22 @@ Priority and Size come from dropdowns in the issue forms and are written **only
 when empty**, so a maintainer's correction on the board is never overwritten by
 a re-run.
 
+### Type
+
+Type is not a form field — it comes from the label each issue template applies
+at creation, mapped by `.github/scripts/issue-type.sh`:
+
+| Label | Type |
+|---|---|
+| `bug` | Bug |
+| `enhancement` | Feature |
+| `tool request` | Tool |
+| `documentation` | Documentation |
+
+It is set once, at `issue-opened`, alongside Priority and Size, and under the
+same `--only-if-empty` guard — relabelling an issue afterwards does not change
+it. A new template needs an entry here as well as its own label.
+
 ### Required secret
 
 Project boards are not repository objects, and the built-in `GITHUB_TOKEN`
@@ -389,6 +405,11 @@ its name to the workflow, not chasing IDs.
 The **Up next** option has to exist on the board's Status field, spelled exactly
 that way, before the workflow can use it. Add it between Ready and In progress;
 every board job fails loudly until it is there.
+
+Likewise, Type is a single-select field that has to exist on the board itself
+— `project-sync.sh` resolves it by name but creates nothing. Add a **Type**
+field with options **Bug**, **Feature**, **Tool**, **Documentation**, spelled
+exactly that way; `issue-opened` fails loudly until it is there.
 
 ```bash
 export GH_TOKEN=<token with project scope>

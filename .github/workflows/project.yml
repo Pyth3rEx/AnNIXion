@@ -3,7 +3,9 @@ name: Project
 # Keeps the project board in step with issues and pull requests.
 #
 #   issue opened          → Backlog, labelled for triage, milestone assigned,
-#                           Priority and Size read off the form
+#                           Priority and Size read off the form, Type read
+#                           off the template's own label (bug, enhancement,
+#                           tool request, documentation)
 #   issue edited          → Priority and Size re-read, so the form stays the
 #                           one place either is set
 #   triage label removed  → Ready, or Up next when it is on the next release
@@ -73,6 +75,12 @@ jobs:
           BODY: ${{ github.event.issue.body }}
         run: .github/scripts/parse-form-fields.py >> "$GITHUB_OUTPUT"
 
+      - name: Read type from its label
+        id: type
+        env:
+          LABELS: ${{ join(github.event.issue.labels.*.name, '\n') }}
+        run: echo "type=$(.github/scripts/issue-type.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Add to the board
         env:
           GH_TOKEN: ${{ secrets.PROJECT_PAT }}
@@ -80,6 +88,7 @@ jobs:
           .github/scripts/project-sync.sh sync \
             --content "${{ github.event.issue.node_id }}" \
             --status Backlog \
+            ${{ steps.type.outputs.type && format('--type {0}', steps.type.outputs.type) }} \
             ${{ steps.form.outputs.priority && format('--priority {0}', steps.form.outputs.priority) }} \
             ${{ steps.form.outputs.size && format('--size {0}', steps.form.outputs.size) }} \
             --only-if-empty
