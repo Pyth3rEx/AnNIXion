@@ -20,7 +20,8 @@ _: {
 
       color0 = "#232627";
       color8 = "#7f8c8d";
-      color1 = "#7f8c8d";
+      # Breeze's scheme set red == bright-black (#7f8c8d); kitty has no bold-only tier to separate them.
+      color1 = "#c0392b";
       color9 = "#c0392b";
       color2 = "#11d116";
       color10 = "#1cdc9a";
