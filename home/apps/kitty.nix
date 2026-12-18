@@ -9,6 +9,8 @@ _: {
     settings = {
       background_opacity = "0.85";
       confirm_os_window_close = 0;
+      # kitty caches the last OS window state across launches; without this one fullscreen window infects every new one.
+      remember_window_size = "no";
 
       foreground = "#fcfcfc";
       background = "#232627";
