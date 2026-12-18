@@ -42,7 +42,6 @@ in
   services.fwupd.enable = harden false;
   services.avahi.enable = harden false;
   services.printing.enable = harden false;
-  services.gvfs.enable = harden false;
   services.blueman.enable = harden false;
   services.locate.enable = harden false;
 
