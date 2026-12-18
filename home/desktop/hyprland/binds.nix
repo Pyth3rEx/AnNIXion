@@ -90,6 +90,9 @@ in
       # Win + L style lock
       "$mod, L, exec, hyprlock"
 
+      # Region screenshot, straight to the clipboard.
+      ", Print, exec, hyprshot -m region --clipboard-only"
+
       # Ends the compositor and drops back to SDDM.
       "$mod, M, exit"
     ]
