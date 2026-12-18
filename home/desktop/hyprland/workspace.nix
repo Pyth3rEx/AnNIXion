@@ -95,6 +95,9 @@ in
       "opacity 1.0 override 1.0 override, match:fullscreen 1"
       "opacity 0.9 override 0.82 override, match:float 1"
       "opacity 0.88 override 0.8 override, match:class ^(kitty)$"
+      # Without this, togglefloating ($mod,V) keeps the tiled, screen-filling geometry.
+      "size 55% 60%, match:float 1"
+      "center 1, match:float 1"
     ];
 
     # Single click selects, focus follows mouse
