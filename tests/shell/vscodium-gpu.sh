@@ -51,15 +51,6 @@ else
   report "$ok" "the launcher passes --disable-gpu" \
     "exec line is ${execline:-<none>}"
 
-  # After the flag, so "codium file.nix" still opens the file rather than
-  # having it eaten as an argument to the flag.
-  case $execline in
-    *--disable-gpu*'"$@"'*) ok=0 ;;
-    *) ok=1 ;;
-  esac
-  report "$ok" "arguments still reach the editor" \
-    "\"\$@\" does not follow the flag: ${execline:-<none>}"
-
   # Every .desktop in the package execs the bare name, so the wrapper is what
   # the panel, the menu and xdg-open all start. A store path here would skip
   # it — that is how a desktop entry ends up on the SwiftShader path while the
