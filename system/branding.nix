@@ -34,9 +34,20 @@ in
   };
 
   # ── Greeter ───────────────────────────────────────────────────────────────
-  # plasma6.nix also sets this with mkDefault, so mkDefault here is a conflict
-  # rather than an override. 900 beats it while still yielding to a plain
+  # 900 beats an upstream mkDefault while still yielding to a plain
   # assignment in user/configuration.nix.
   services.displayManager.sddm.theme = lib.mkOverride 900 "annixion";
+
+  # QML modules the reskinned Breeze theme (branding/default.nix) imports at runtime.
+  services.displayManager.sddm.extraPackages =
+    with pkgs.kdePackages;
+    [
+      plasma-workspace
+      libplasma
+      kirigami
+      qqc2-desktop-style
+    ]
+    ++ [ pkgs.qt6.qt5compat ]; # Qt5Compat.GraphicalEffects
+
   environment.systemPackages = [ branding.sddmTheme ];
 }

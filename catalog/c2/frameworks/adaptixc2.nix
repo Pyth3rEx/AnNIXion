@@ -19,8 +19,8 @@ _: {
       extSrc = p.fetchFromGitHub {
         owner = "Adaptix-Framework";
         repo = "Extension-Kit";
-        rev = "9413caf85fd83272f5866ef42f9e7ed8db9987d6"; # Latest @ 24/09/2026
-        sha256 = "XkFLT910GkVUcwMNI5u3QndHn+qgSQsXtCDeZrluLPA=";
+        rev = "31283a722d0254df0e0db9d8c30d1bffba365466"; # Latest @ 15/12/2026
+        sha256 = "sha256-Ru6jb+CkZQ7DFFESk7KbHTXCc95Ldh1WICePcRYfy5M=";
       };
 
       # Operator console. KDDockWidgets, qlementine and Konsole ride along under
@@ -178,6 +178,27 @@ _: {
   name = "AdaptixC2";
   genericName = "Adversary Emulation & C2 Framework";
   comment = "Extensible C2 — dockerised teamserver, native Qt operator client";
+  description = ''
+    AdaptixC2 is an extensible command-and-control framework: a dockerised Go
+    teamserver paired with a native Qt operator console, extended through
+    `.axs` Extension Kits that add listeners, agents and payload generators
+    without rebuilding the core.
+  '';
+  docs = "https://adaptix-framework.gitbook.io/";
+  snippets = [
+    {
+      label = "Build the server and its extenders";
+      command = "adaptixc2 build";
+    }
+    {
+      label = "Bring the teamserver up";
+      command = "adaptixc2 up";
+    }
+    {
+      label = "Follow teamserver logs";
+      command = "adaptixc2 logs";
+    }
+  ];
   exec = "AdaptixClient";
   launch = "gui"; # Qt console runs directly
   mark = {

@@ -1,8 +1,5 @@
-# annixion-cc — a kdialog control center for Wi-Fi, Bluetooth and the
-# network killswitch — plus a D-Bus handler (org.annixion.MetaKey) that
-# splits single from double Meta presses at 400 ms. Nothing calls the
-# handler today: kwinrc binds bare Meta straight to plasmashell's
-# launcher, in home/desktop/plasma.nix.
+# annixion-cc — a zenity control center for Wi-Fi, Bluetooth, the network
+# killswitch and VPN connections.
 {
   pkgs,
   osConfig,
@@ -12,13 +9,7 @@
 
 let
   offensiveEnabled = osConfig.annixion.offensiveNet.enable or false;
-
-  py = pkgs.python3.withPackages (
-    p: with p; [
-      dbus-python
-      pygobject3
-    ]
-  );
+  vpnEnabled = osConfig.annixion.vpnEnforcement.enable or false;
 
   # ── Control center UI ─────────────────────────────────────────────────
   controlCenter = pkgs.writeShellApplication {
@@ -26,7 +17,7 @@ let
     runtimeInputs = with pkgs; [
       networkmanager # nmcli
       bluez # bluetoothctl
-      kdePackages.kdialog # dialog UI
+      zenity # dialog UI
       procps # pkill
       systemd # systemctl
       coreutils # timeout
@@ -44,10 +35,9 @@ let
                 ;;
             esac
 
-            # Toggle: if already open, close it. kdialog runs wrapped
-            # (.kdialog-wrapped), so match the command line, not comm.
-            if pgrep -f kdialog > /dev/null 2>&1; then
-              pkill -f kdialog
+            # Toggle: match the command line, not comm — zenity runs wrapped (.zenity-wrapped).
+            if pgrep -f zenity > /dev/null 2>&1; then
+              pkill -f zenity
               exit 0
             fi
 
@@ -56,13 +46,14 @@ let
             BT=$([ "$BT_RAW" = "yes" ] && echo "on" || echo "off")
             ${lib.optionalString offensiveEnabled ''OFF_RAW=$(systemctl is-active annixion-offensive.service 2>/dev/null || echo inactive); OFFENSIVE=$([ "$OFF_RAW" = active ] && echo on || echo off)''}
 
-            CHOICE=$(kdialog \
-              --title "Control Center" \
-              --menu "AnNIXion Control Center" \
+            # --hide-column + --print-column replicate kdialog --menu's tag/label pairs.
+            CHOICE=$(zenity --list \
+              --title "Control Center" --text "AnNIXion Control Center" \
+              --column "tag" --column "Entry" --hide-column 1 --print-column 1 \
               "wifi"       "Wi-Fi         [$WIFI]" \
               "bt"         "Bluetooth     [$BT]" \
               "killswitch" "Network Killswitch" \
-      ${lib.optionalString offensiveEnabled "        \"offensive\"  \"Offensive Net [$OFFENSIVE]\" \\\n"}        2>/dev/null) || exit 0
+      ${lib.optionalString offensiveEnabled "        \"offensive\"  \"Offensive Net [$OFFENSIVE]\" \\\n"}${lib.optionalString vpnEnabled "        \"vpn\"        \"VPN\"                       \\\n"}        2>/dev/null) || exit 0
 
             case "$CHOICE" in
               wifi)
@@ -80,9 +71,9 @@ let
                 fi
                 ;;
               killswitch)
-                kdialog \
-                  --warningyesno "Kill ALL network interfaces?\nManual reconnect required to restore." \
-                  --title "Network Killswitch" 2>/dev/null \
+                zenity --question \
+                  --title "Network Killswitch" \
+                  --text "Kill ALL network interfaces?\nManual reconnect required to restore." 2>/dev/null \
                   && nmcli networking off
                 ;;
               ${lib.optionalString offensiveEnabled ''
@@ -90,86 +81,52 @@ let
                           if [ "$OFFENSIVE" = "on" ]; then
                             systemctl stop annixion-offensive.service
                           else
-                            kdialog \
-                              --warningyesno "Arm offensive networking?\nOpens inbound on the VPN interface and enables redirect/MITM.\nReboot or disarm to restore the hardened posture." \
-                              --title "Offensive Net" 2>/dev/null \
+                            zenity --question \
+                              --title "Offensive Net" \
+                              --text "Arm offensive networking?\nOpens inbound on the VPN interface and enables redirect/MITM.\nReboot or disarm to restore the hardened posture." 2>/dev/null \
                               && systemctl start annixion-offensive.service
                           fi
                           ;;''}
+              ${lib.optionalString vpnEnabled ''
+                    vpn)
+                              STATUS=$(annixion-vpn-status 2>&1 || true)
+                              PROFILES=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null \
+                                | awk -F: '$2 ~ /^(vpn|wireguard|openvpn)$/{print $1}')
+                              ACTIVE=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null \
+                                | awk -F: '$2 ~ /^(vpn|wireguard|openvpn)$/{print $1}')
+
+                              ARGS=()
+                              while IFS= read -r name; do
+                                [ -z "$name" ] && continue
+                                if printf '%s\n' "$ACTIVE" | grep -qxF "$name"; then
+                                  ARGS+=("disconnect:$name" "Disconnect: $name")
+                                else
+                                  ARGS+=("connect:$name" "Connect: $name")
+                                fi
+                              done <<<"$PROFILES"
+
+                              if [ "''${#ARGS[@]}" -eq 0 ]; then
+                                zenity --info --title "VPN" \
+                                  --text "No NetworkManager VPN connections configured.
+
+                $STATUS" 2>/dev/null || true
+                              else
+                                VSEL=$(zenity --list \
+                                  --title "VPN" --text "$STATUS" \
+                                  --column "tag" --column "Entry" --hide-column 1 --print-column 1 \
+                                  "''${ARGS[@]}" 2>/dev/null) || exit 0
+                                VACT="''${VSEL%%:*}"
+                                VPROF="''${VSEL#*:}"
+                                case "$VACT" in
+                                  connect) nmcli connection up "$VPROF" ;;
+                                  disconnect) nmcli connection down "$VPROF" ;;
+                                esac
+                              fi
+                              ;;''}
             esac
     '';
   };
-
-  # ── Meta key D-Bus handler ────────────────────────────────────────────
-  metaKeyHandler = pkgs.writeScript "annixion-meta-key-handler" ''
-    #!${py}/bin/python3
-    import dbus
-    import dbus.service
-    import dbus.mainloop.glib
-    from gi.repository import GLib
-    import subprocess
-    import time
-
-    DOUBLE_PRESS_MS = 400
-
-    class MetaKeyHandler(dbus.service.Object):
-        def __init__(self, bus_name, path):
-            super().__init__(bus_name, path)
-            self._last  = 0.0
-            self._timer = None
-
-        @dbus.service.method("org.annixion.MetaKey",
-                             in_signature="", out_signature="")
-        def Press(self):
-            now        = time.monotonic()
-            elapsed_ms = (now - self._last) * 1000
-
-            if self._timer is not None and elapsed_ms < DOUBLE_PRESS_MS:
-                # Double press → open kickoff
-                GLib.source_remove(self._timer)
-                self._timer = None
-                self._last  = 0.0
-                try:
-                    bus   = dbus.SessionBus()
-                    shell = bus.get_object("org.kde.plasmashell", "/PlasmaShell")
-                    dbus.Interface(shell, "org.kde.PlasmaShell").activateLauncherMenu()
-                except Exception:
-                    pass
-            else:
-                # First press — start timer; fire control center if no second press
-                self._last = now
-                if self._timer is not None:
-                    GLib.source_remove(self._timer)
-                self._timer = GLib.timeout_add(DOUBLE_PRESS_MS, self._single_press)
-
-        def _single_press(self):
-            self._timer = None
-            self._last  = 0.0
-            subprocess.Popen(["${controlCenter}/bin/annixion-cc"])
-            return False   # don't repeat the GLib timeout
-
-    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
-    session_bus = dbus.SessionBus()
-    bus_name    = dbus.service.BusName("org.annixion.MetaKey", session_bus)
-    MetaKeyHandler(bus_name, "/MetaKey")
-    GLib.MainLoop().run()
-  '';
-
 in
 {
   home.packages = [ controlCenter ];
-
-  systemd.user.services.annixion-meta-key = {
-    Unit = {
-      Description = "AnNIXion Meta Key Handler";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${metaKeyHandler}";
-      Restart = "on-failure";
-      RestartSec = "3s";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
 }

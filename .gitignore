@@ -1,5 +1,6 @@
 hardware-configuration.nix
 user/gpu-tuning.nix
+user/wallpapers/
 */result/
 .idea/
 .claude/

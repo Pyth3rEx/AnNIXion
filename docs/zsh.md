@@ -69,7 +69,7 @@ red prompt.
 
 
 The separator glyphs live in the Private Use Area, so the terminal font must be
-a Nerd Font. Konsole is set to `JetBrainsMono Nerd Font` in `home/apps/konsole.nix`;
+a Nerd Font. kitty is set to `JetBrainsMono Nerd Font` in `home/apps/kitty.nix`;
 a plain font renders the separators as empty boxes.
 
 ```
@@ -151,11 +151,11 @@ $>
 | `rebuild` | `sudo nixos-rebuild switch --flake ~/.dotfiles#AnNIXion --impure` |
 | `upgrade` | Update all flake inputs, then rebuild |
 | `update` | Update flake inputs only (no rebuild) |
-| `enix` | Open `flake.nix` in Kate |
-| `emod` | Open `system/` in Kate |
-| `euser` | Open `user/` in Kate |
-| `ehome` | Open `home/` in Kate |
-| `ezsh` | Open `home/shell/default.nix` in Kate |
+| `enix` | Open `flake.nix` in Nano |
+| `emod` | Open `system/` in Thunar |
+| `euser` | Open `user/` in Thunar |
+| `ehome` | Open `home/` in Thunar |
+| `ezsh` | Open `home/shell/default.nix` in Nano |
 
 ## Aliases — Git
 

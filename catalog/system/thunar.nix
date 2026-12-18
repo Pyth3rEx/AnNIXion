@@ -1,14 +1,16 @@
 # File Manager
 _: {
-  package = null; # ships with the desktop, not this module
-  name = "Dolphin";
+  package = p: p.thunar; # nothing pulls this in implicitly once Plasma is gone
+  name = "Thunar";
   genericName = "File Manager";
-  exec = "dolphin";
+  description = "Thunar is XFCE's file manager: a lightweight, DE-agnostic browser for files with a places sidebar and bulk rename.";
+  docs = "https://docs.xfce.org/xfce/thunar/start";
+  exec = "thunar";
   launch = "gui"; # runs directly
   # Ships its own .desktop, which asks for the stock icon name;
   # the mark is installed under that name too or the launcher
   # falls through to an inherited theme.
-  aliases = [ "org.kde.dolphin" ];
+  aliases = [ "org.xfce.thunar" ];
   mark = {
     class = "utility";
     body = ''

@@ -1,4 +1,4 @@
-# Hyprland desktop, offered alongside home/desktop/plasma
+# Hyprland desktop — the only session (#223).
 {
   lib,
   ...
@@ -9,10 +9,13 @@
     ./palette.nix
     ./workspace.nix
     ./binds.nix
+    ./displays.nix
     ./waybar
+    ./persona.nix
     ./vicinae.nix
     ./hyprlock.nix
     ./hypridle.nix
+    ./polkit.nix
   ];
 
   wayland.windowManager.hyprland = {

@@ -1,22 +1,24 @@
-# home/desktop/window-raise.nix — annixion-raise, the launch-or-focus helper.
+# annixion-raise, the launch-or-focus helper. hyprctl's IPC replaces wmctrl/xprop, which only saw X11 windows.
 { pkgs, ... }:
 
 let
   raise = pkgs.writeShellApplication {
     name = "annixion-raise";
     runtimeInputs = [
-      pkgs.wmctrl
-      pkgs.xprop
+      pkgs.hyprland
+      pkgs.jq
     ];
     text = ''
       usage() {
         cat >&2 <<'USAGE'
-      usage: annixion-raise <wm-class-glob> <command> [args...]
+      usage: annixion-raise <class-glob> <command> [args...]
 
       Focuses a running window instead of starting a second copy. The glob is
-      matched, case-insensitively, against a window's WM_CLASS instance, its
-      class, and the "instance.class" pair. Repeated calls cycle through the
-      matches; with no match at all, the command runs.
+      matched, case-insensitively, against a window's current and initial
+      Hyprland class (hyprctl clients -j's "class"/"initialClass" — the
+      WM_CLASS for an XWayland client, the app_id for a native Wayland one).
+      Repeated calls cycle through the matches; with no match at all, the
+      command runs.
 
         -h, --help  show this help
       USAGE
@@ -37,20 +39,19 @@ let
       PATTERN="$1"
       shift
 
-      ACTIVE="$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | grep -o '0x[0-9a-f]*' | head -n1 || true)"
+      ACTIVE="$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty')"
       ACTIVE="''${ACTIVE:-0x0}"
 
       MATCHES=()
-      while read -r id _ wmclass _; do
-        instance="''${wmclass%%.*}"
-        class="''${wmclass#*.}"
+      while IFS=$'\t' read -r addr class initial_class; do
+        [ -z "$addr" ] && continue
         shopt -s nocasematch
         # shellcheck disable=SC2053 # unquoted RHS is the glob match, on purpose
-        if [[ "$wmclass" == $PATTERN || "$instance" == $PATTERN || "$class" == $PATTERN ]]; then
-          MATCHES+=("$id")
+        if [[ "$class" == $PATTERN || "$initial_class" == $PATTERN ]]; then
+          MATCHES+=("$addr")
         fi
         shopt -u nocasematch
-      done < <(wmctrl -l -x || true)
+      done < <(hyprctl clients -j | jq -r '.[] | [.address, (.class // ""), (.initialClass // "")] | @tsv')
 
       if [ ''${#MATCHES[@]} -eq 0 ]; then
         exec "$@"
@@ -58,13 +59,13 @@ let
 
       NEXT="''${MATCHES[0]}"
       for i in "''${!MATCHES[@]}"; do
-        if [ "$((MATCHES[i]))" -eq "$((ACTIVE))" ]; then
+        if [ "''${MATCHES[$i]}" = "$ACTIVE" ]; then
           NEXT="''${MATCHES[$(((i + 1) % ''${#MATCHES[@]}))]}"
           break
         fi
       done
 
-      exec wmctrl -i -a "$NEXT"
+      exec hyprctl dispatch focuswindow "address:$NEXT"
     '';
   };
 in

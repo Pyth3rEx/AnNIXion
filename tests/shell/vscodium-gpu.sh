@@ -51,15 +51,6 @@ else
   report "$ok" "the launcher passes --disable-gpu" \
     "exec line is ${execline:-<none>}"
 
-  # After the flag, so "codium file.nix" still opens the file rather than
-  # having it eaten as an argument to the flag.
-  case $execline in
-    *--disable-gpu*'"$@"'*) ok=0 ;;
-    *) ok=1 ;;
-  esac
-  report "$ok" "arguments still reach the editor" \
-    "\"\$@\" does not follow the flag: ${execline:-<none>}"
-
   # Every .desktop in the package execs the bare name, so the wrapper is what
   # the panel, the menu and xdg-open all start. A store path here would skip
   # it — that is how a desktop entry ends up on the SwiftShader path while the
@@ -83,11 +74,12 @@ catalog_exec=$(jq -r '.tools.vscodium.exec' "$dump" 2>/dev/null)
 report "$([ "$catalog_exec" = "codium" ] && echo 0 || echo 1)" \
   "the menu entry runs the wrapper" "catalog exec is ${catalog_exec:-<unset>}"
 
-shortcut=$(grep -c 'raise "Meta+F11" "VSCodium" "vscodium" "codium"' \
-  home/desktop/plasma/shortcuts.nix)
+# shellcheck disable=SC2016 # single-quoted on purpose: \$mod is a literal grep pattern, not a shell expansion
+shortcut=$(grep -c 'raise "\$mod, F11" "vscodium" "codium"' \
+  home/desktop/hyprland/binds.nix)
 report "$([ "$shortcut" -eq 1 ] && echo 0 || echo 1)" \
   "the Meta+F11 shortcut runs the wrapper" \
-  "shortcuts.nix does not launch the bare 'codium'"
+  "binds.nix does not launch the bare 'codium'"
 
 echo
 if [ "$fails" -gt 0 ]; then

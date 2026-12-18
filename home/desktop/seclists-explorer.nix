@@ -3,7 +3,7 @@
 #
 # This used to be a programs.zsh.shellAliases entry. An alias only exists once
 # ~/.zshrc has been sourced into an interactive shell, but the menu's "hold"
-# launcher runs it as `konsole -e zsh -c "seclists; exec zsh"` — zsh -c is
+# launcher runs it as `kitty zsh -c "seclists; exec zsh"` — zsh -c is
 # non-interactive and never sources .zshrc, so the alias was invisible there
 # and the menu click failed with "command not found: seclists" even though
 # typing the same word at an already-open prompt worked fine (#126). A real

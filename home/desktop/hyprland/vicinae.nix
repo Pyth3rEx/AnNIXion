@@ -1,11 +1,4 @@
-# annixion-kill-chain — a Vicinae extension replacing the rofi picklist this
-# started as (#223 follow-up). Vicinae's own component model (List.Section +
-# a read-only detail pane, screens pushed with a back breadcrumb) is the
-# closest thing on Wayland to Plasma's Kickoff, so the kill-chain tree is
-# rendered there instead of reinventing its chrome. The extension itself
-# (../../../vicinae-extension) is generic — it just renders whatever tree
-# JSON it's given — so this file's only job is turning catalog/ into that
-# tree, byte-identical in content to apps-menu.nix's XDG menu.
+# annixion-kill-chain — a Vicinae extension replacing the rofi picklist
 {
   config,
   lib,
@@ -27,6 +20,9 @@ let
     inherit (tool) name;
     genericName = tool.genericName or null;
     comment = tool.comment or null;
+    description = tool.description or null;
+    docs = tool.docs or null;
+    snippets = tool.snippets or [ ];
     markClass = tool.mark.class;
     icon = iconPath key;
     exec = resolveExec tool;
@@ -79,15 +75,10 @@ let
     background = ${hexaq 78 palette.ground}
     foreground = ${hexq palette.text}
     secondary_background = ${hexaq 85 palette.surface}
-    # waybar/tokens/glass.css's "glass pane" edge is a soft 1px CSS inset
-    # shadow at alpha(@text, 0.16) — blurred and anti-aliased by GTK, so it
-    # reads as a whisper. Vicinae's border is a hard, unblurred stroke at
-    # the same width, so the same alpha reads far stronger here; dropped
-    # well below it to land at the same visual weight.
-    border = ${hexaq 8 palette.text}
+    border = ${hexaq 3 palette.text}
 
     [colors.main_window]
-    border = ${hexaq 8 palette.text}
+    border = ${hexaq 3 palette.text}
 
     [colors.accents]
     blue = ${hexq palette.forensic}
@@ -118,10 +109,14 @@ let
       };
       activate_on_single_click = true;
       launcher_window = {
-        opacity = 0.95;
+        opacity = 0.75;
         blur.enabled = true;
-        material = "auto"; # liquid_glass where the compositor's ext-background-effect protocol supports it, blur otherwise
-        rounding = 18; # waybar's own capsules round this hard (tokens/widget.css's border-radius: 20px)
+        material = "blur";
+        rounding = 18;
+        client_side_decorations = {
+          enabled = true;
+          border_width = 0;
+        };
       };
       # Pinned to the top of the root search's empty-query view
       favorites = [ "@annixion/annixion-kill-chain:kill-chain" ];
@@ -143,16 +138,16 @@ let
   };
 in
 {
-  home.packages = [ pkgs.vicinae ];
+  home.packages = [
+    pkgs.vicinae
+    pkgs.pulseaudio
+  ];
 
   wayland.windowManager.hyprland.settings = {
     layerrule = [
       {
         name = "vicinae-blur";
         blur = "on";
-        # on (Hyprland's default) means the blur only ever reveals the
-        # wallpaper/bottom layers, never real windows — off shows the
-        # actual desktop through it.
         xray = "off";
         ignore_alpha = 0;
         "match:namespace" = "vicinae";

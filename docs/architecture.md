@@ -17,11 +17,11 @@ tool actually involves.
 ├── system/                        # NixOS modules
 │   ├── core/                      # Boot, networking, nix, locale, audio, users
 │   ├── vpn/                       # The kernel killswitch, one file per program
-│   └── desktop.nix  xrdp.nix  hardening.nix  docker.nix  …
+│   └── desktop.nix  hyperv-guest.nix  hardening.nix  docker.nix  …
 ├── home/                          # Home Manager — the operator's environment
-│   ├── desktop/                   # Plasma, the application menu, the icon theme
+│   ├── desktop/                   # Hyprland, the application menu, the icon theme
 │   ├── firefox/                   # The four profiles and their policies
-│   ├── apps/                      # Konsole, VSCodium, OnlyOffice, fastfetch
+│   ├── apps/                      # kitty, VSCodium, OnlyOffice, fastfetch
 │   └── shell/                     # Zsh, oh-my-posh and its theme
 │
 ├── iso/  branding/  scripts/      # The live image, its artwork, the tools that build it
@@ -109,10 +109,13 @@ One file. Put it in the phase it belongs to:
 | `package` | A function of `pkgs`. `null` for something the desktop already ships. |
 | `name`, `genericName`, `comment` | What the menu entry says. |
 | `exec` | The command. `@home@` is replaced with the home directory. |
-| `launch` | `gui` runs it directly · `term` in a konsole that closes with it · `hold` keeps the shell open afterwards · `named` gives the window its own WM_CLASS (then set `wmName`) |
+| `launch` | `gui` runs it directly · `term` in a terminal that closes with it · `hold` keeps the shell open afterwards · `named` gives the window its own WM_CLASS (then set `wmName`) |
 | `mark` | The drawing and its semantic class. See [visual-identity.md](visual-identity.md). |
 | `aliases` | Stock icon names to install the mark under, for an app that ships its own `.desktop`. |
 | `alsoIn` | Another node path, for a tool that earns a place under a second phase. |
+| `description` | Optional. Longer prose than `comment`, shown as the main panel in the Vicinae launcher's detail view (`annixion-kill-chain`). |
+| `docs` | Optional. URL to the tool's documentation, shown as a link in the detail view and openable from the action panel. |
+| `snippets` | Optional. A list of `{ label; command; }` example invocations, shown in the detail view and individually copyable from the action panel. |
 
 The category comes from the path — `catalog/recon/scanning/` is
 `X-AnNIXion-Recon-Scanning`. Nothing retypes it.

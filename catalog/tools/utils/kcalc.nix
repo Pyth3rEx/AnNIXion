@@ -1,15 +1,18 @@
 # Calculator
 _: {
-  package = null; # ships with the desktop, not this module
-  name = "KCalc";
+  package = p: p.galculator; # nothing pulls this in implicitly once Plasma is gone
+  name = "Galculator";
   genericName = "Calculator";
-  exec = "kcalc";
+  description = "Galculator is a lightweight, DE-agnostic calculator — the usual arithmetic plus a bitwise mode.";
+  docs = "https://galculator.mnim.org/";
+  exec = "galculator";
   launch = "gui"; # runs directly
   # Ships its own .desktop, which asks for the stock icon name;
   # the mark is installed under that name too or the launcher
   # falls through to an inherited theme.
   aliases = [
     "accessories-calculator" # generic
+    "galculator"
   ];
   mark = {
     class = "utility";

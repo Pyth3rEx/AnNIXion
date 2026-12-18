@@ -3,8 +3,7 @@
 # return a derivation that `nix eval` never realises, so the path it hands
 # back can point at a store object that does not exist yet.
 #
-# Lifted out of home/desktop/plasma/start-menu.nix, which still carries the
-# only caveat: lib.strings.charToInt only covers tab/LF/CR and printable
+# The only caveat: lib.strings.charToInt only covers tab/LF/CR and printable
 # ASCII (32-126), so this throws on anything outside that range.
 { lib }:
 str:

@@ -7,6 +7,16 @@ and how Burp interception and VPN enforcement are set up and overridden.
 
 ---
 
+## Desktop session
+
+Hyprland is the only session, offered at the login screen (SDDM). Everything
+below — the `annixion-*` commands, the browser profiles, Burp interception
+and VPN enforcement — behaves the same regardless of what's on screen; what's
+specific to the chrome (keybinds, the status bar, the launcher and the lock
+screen) is in [Hyprland desktop](hyprland.md).
+
+---
+
 ## Commands
 
 The commands AnNIXion adds itself are prefixed `annixion-`, so `annixion-<Tab>`

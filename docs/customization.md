@@ -47,10 +47,10 @@ ZSH configuration lives in `home/shell/` — `default.nix` for the shell,
 ## Desktop compositing
 
 The compositor is off by default. The deployment target is a Hyper-V guest,
-where `hyperv_drm` gives a KMS display device and no render node, so KWin would
-composite every frame through Mesa's llvmpipe software rasterizer — about three
-quarters of a core, continuously, on a machine meant to be running security
-tooling.
+where `hyperv_drm` gives a KMS display device and no render node, so every
+frame would be composited through Mesa's llvmpipe software rasterizer — about
+three quarters of a core, continuously, on a machine meant to be running
+security tooling.
 
 Check whether this machine has acceleration:
 
@@ -67,18 +67,15 @@ annixion.desktop.compositing = true;
 | | Compositing off (default) | Compositing on |
 |---|---|---|
 | Blur and transparency | None — the panel renders opaque | As themed |
-| Desktop animations | None | At `AnimationSpeed = 3` |
+| Desktop animations | None | On |
 | Screen tearing | Visible | Absent |
 | Cost with no render node | None | ~75% of a core, continuously |
 
-Krohnkite tiling, virtual desktops, the panel and every keyboard shortcut work
-the same either way. Over an Enhanced Session the visual loss is small — the
-RDP client is already re-encoding the framebuffer.
-
-KWin 6 has no cheaper middle ground: the X11 XRender compositor was removed, so
-it is OpenGL-through-llvmpipe or nothing. It also dropped the D-Bus method that
-used to suspend compositing live, so this setting only takes effect on
-`rebuild` and a fresh session.
+Hyprland's dwindle tiling, workspaces, the bar and every keybind work the
+same either way. The setting needs a `rebuild` and then `hyprctl reload` to
+take effect, not a fresh session. The rest of that session's settings —
+keybinds, bar outputs, the palette — are covered in
+[docs/hyprland.md](hyprland.md).
 
 ---
 
@@ -153,149 +150,11 @@ shorter GC window, which reclaims space by discarding rollback targets.
 
 ---
 
-## Desktop panel
+## Desktop panel and keyboard
 
-The top bar is declared in `home/desktop/plasma/` under `programs.plasma.panels`, and
-is organised by function into three groups:
-
-```
-[desktops]│[tasks]───[☰][app name]───[cam][net][BT][vol][bat][tray][clock][◆]
-```
-
-| Group | Contents |
-|---|---|
-| Left | Virtual desktop pager, a rule, icon-only task manager pinned to the everyday six |
-| Centre | Compact app menu, then the focused app's name |
-| Right | Camera indicator, system categories, status tray, clock, application menu |
-
-Each right-hand applet owns one category and carries its state in its own icon —
-signal strength, mute, charge — so the bar reads at a glance without opening
-anything. The system tray holds the rest (clipboard, devices, screens, media
-controls) and is where future status indicators belong, via `items.extra`.
-
-Two things to know before editing the widget list:
-
-An applet placed on the bar directly must **also** appear in the tray's
-`items.hidden`, or it renders twice — once standalone, once in the tray.
-
-The task manager pins six launchers — the two terminals, the file manager and
-the three Firefox profiles — in `Meta+F<N>` order, so they read as `F1`
-through `F6`. That is a subset of `hotkeys.commands`, not a mirror of it:
-everything else keeps its key and its menu entry without spending panel width.
-Adding a quicklaunch key does not oblige you to pin it. Where an app has both
-a stock entry and an `annixion-*` one, pin the stock id: Plasma matches a
-running window to a launcher by window class, and `annixion-wireshark` does
-not resolve against a window whose class is `wireshark`. The ids with no
-stock equivalent — the root terminal, the Firefox profiles — carry their own
-`StartupWMClass` instead.
-
-The rule between the pager and the launchers is `com.annixion.separator`, a
-two-file KPackage written by `home/desktop/panel-separator.nix`. Plasma 5's
-`org.kde.plasma.marginsseparator` is gone in Plasma 6 with nothing in its place,
-so it is ours. It draws a hairline in the theme's text colour and costs about
-six pixels; being fixed-length and left of the first spacer, it shifts the
-centre group right by half that.
-
-`Meta+F4` and the Red Team icon both run `annixion-redteam`
-(`home/desktop/redteam-launch.nix`), which starts Burp Suite if `pgrep -f burpsuite`
-finds none running and then execs the browser profile. Burp is matched on its
-command line, not its window: the JVM shows nothing for several seconds, and a
-window test would start a second copy for every click in that gap. Note that
-Plasma raises an existing window rather than re-running `Exec`, so a Red Team
-window that is already open will not pull Burp up behind it — close it first, or
-launch Burp from the menu.
-
-A panel change does not appear on `rebuild`. plasma-manager applies panels with a
-Plasma desktop script that runs at login, and it deletes and regenerates
-`plasma-org.kde.plasma.desktop-appletsrc` when it does. Log out and back in.
-
-### Centring
-
-The two expanding spacers do the work. Plasma sizes a pair of them so that
-whatever sits between them lands on the panel centre, whatever the flanking
-groups weigh — so the centre group stays put as the task manager grows. Be
-sparing with anything else left of the first spacer: a fixed-length pad there is
-added on top of the centring, and pushes the centre group right by half its
-width. The separator is the one such pad, and it is a hairline for that reason.
-
-`applicationTitleBar` is pinned to a constant width so the group does not
-shuffle as app names change length, and the name is centred inside that width
-rather than hugging its left edge.
-
-The applet ships with `widgetActiveTaskFilterByScreen` on, which limits it to
-windows living on the panel's own display — with more than one monitor the name
-blanks out as soon as focus moves elsewhere. `behavior.filterByScreen = false`
-turns that off, so the bar names whatever is focused, on any screen.
-
----
-
-## Keyboard
-
-Shortcuts live in `home/desktop/plasma/`: window and desktop keys under
-`shortcuts.kwin`, launchers under `hotkeys.commands`.
-
-| Keys | Action |
-|---|---|
-| `Meta+1..4` | Switch to virtual desktop 1-4 |
-| `Meta+Ctrl+1..4` | Move the active window to desktop 1-4 |
-| `Meta+F1..F12` | Launch or focus an application (below) |
-| `Meta+Return` | Run command |
-| `Alt+Space` | KRunner |
-| `Meta` | Tiled Menu |
-
-`Meta+Ctrl+N` moves the window without following it — the window leaves for
-the target desktop and you stay where you are.
-
-### Window and focus
-
-| Keys | Action |
-|---|---|
-| `Meta+Up` | Maximize |
-| `Meta+Down` | Minimize |
-| `Meta+F` | Fullscreen |
-| `Alt+F4` | Close |
-| `Meta+Shift+↑↓←→` | Move focus between windows — Krohnkite uses these |
-
-### Applications
-
-Grouped in three bands: heavy use, offensive, then work.
-
-| Key | Application |
-|---|---|
-| `Meta+F1` | Konsole |
-| `Meta+F2` | Konsole as root — red background, `sudo -i` |
-| `Meta+F3` | Dolphin |
-| `Meta+F4` | Firefox — Red Team, with Burp Suite behind it |
-| `Meta+F5` | Firefox — OSINT |
-| `Meta+F6` | Firefox — Puppet Master |
-| `Meta+F7` | Burp Suite |
-| `Meta+F8` | Metasploit |
-| `Meta+F9` | Wireshark |
-| `Meta+F10` | Ghidra |
-| `Meta+F11` | VSCodium |
-| `Meta+F12` | Obsidian |
-
-### Launch or focus
-
-These keys do not start a second copy of a running app. Each one calls
-`annixion-raise` (`home/desktop/window-raise.nix`), which matches a glob against every
-window's `WM_CLASS`, activates the first hit, cycles through the rest on
-repeated presses, and only runs the command when nothing matches.
-
-That only works where the windows are distinguishable, and two cases are not by
-default:
-
-Every Firefox profile reports the same `WM_CLASS`. The desktop entries in
-`home/firefox/default.nix` set `MOZ_APP_REMOTINGNAME` per profile — that is what
-turns the class into `firefox-red`, `firefox-osint`, `firefox-puppet` — and
-`StartupWMClass` so the panel matches windows to launchers.
-
-Every Konsole reports `konsole` too, so the root and Metasploit terminals pass
-`-name konsole-root` / `-name konsole-msf`, which sets the `WM_CLASS` instance.
-The plain-Konsole key matches `konsole.konsole` exactly so it never steals them.
-
-`annixion-raise` talks to the window manager through `wmctrl`, so it is X11-only.
-A Wayland session would need `kdotool` in its place.
+Covered in [Hyprland desktop](hyprland.md): the bar's modules under
+[The bar](hyprland.md#the-bar), and every chord under
+[Keybinds](hyprland.md#keybinds).
 
 ---
 

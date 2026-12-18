@@ -1,4 +1,4 @@
-# Desktop session: Plasma 6 on X11, SDDM, KDE extras.
+# Desktop session: Hyprland, SDDM.
 {
   lib,
   pkgs,
@@ -11,7 +11,7 @@
     default = false;
     example = true;
     description = ''
-      Let KWin composite the desktop.
+      Let Hyprland composite the desktop.
 
       Off by default because the deployment target is a Hyper-V guest,
       where `hyperv_drm` gives a KMS display device and no render node:
@@ -21,40 +21,41 @@
       instead and there is no reason to leave this off.
 
       On buys back blur, desktop animations and tear-free output. Off
-      loses those; Krohnkite tiling, virtual desktops and the panel are
+      loses those; Hyprland's own dwindle tiling and the waybar panel are
       unaffected, and the panel's adaptive opacity renders opaque.
 
-      Read by home/desktop/plasma/kwin.nix, which writes kwinrc.
+      Read by home/desktop/hyprland/workspace.nix, which writes the
+      generated hyprland.conf.
     '';
   };
 
   config = {
-    # ── Display & desktop — KDE Plasma 6 ──────────────────────────────────
-    # X11 by default: Enhanced Session runs over xrdp, which has no Wayland
-    # backend. Both sessions are offered at SDDM. "plasma" is the Wayland
-    # session — the X11 one is "plasmax11". Not mkDefault: plasma6 already
-    # claims the option at that priority, which is how this came to read
-    # "plasma" and quietly agree with it.
-
+    # ── Display & desktop — Hyprland ────────────────────────────────────
     services = {
       xserver.enable = lib.mkDefault true;
       displayManager.sddm.enable = lib.mkDefault true;
-      displayManager.defaultSession = "plasmax11";
+      displayManager.defaultSession = "hyprland";
 
       # A Wayland greeter handing off to an X11 session is never reaped, and
-      # its scope holds a second kwin_wayland for the whole uptime (#165).
+      # its scope holds a second compositor for the whole uptime (#165) —
+      # moot now that Hyprland (Wayland-only) is the only session, but left
+      # explicit rather than reverting to the SDDM default.
       displayManager.sddm.wayland.enable = false;
 
-      desktopManager.plasma6.enable = lib.mkDefault true;
+      # desktopManager.plasma6 used to default all three of these on;
+      # Hyprland's own NixOS module carries no such default, so without
+      # this, USB mounting (through Thunar), the waybar battery module and
+      # Thunar's removable-device sidebar all silently stop working.
+      udisks2.enable = lib.mkDefault true;
+      upower.enable = lib.mkDefault true;
+      gvfs.enable = lib.mkDefault true;
     };
 
-    # ── KDE extras not pulled in automatically ────────────────────────────
+    # ── Extras not pulled in automatically ─────────────────────────────────
     environment.systemPackages = with pkgs; [
-      kdePackages.kate
-      kdePackages.ark
-      kdePackages.kcalc
-      kdePackages.filelight
-      kdePackages.kwalletmanager
+      xarchiver
+      galculator
+      qdirstat
     ];
 
     # ── Default applications ──────────────────────────────────────────────
@@ -66,9 +67,5 @@
       "x-scheme-handler/unknown" = "firefox-osint.desktop";
       "text/markdown" = "annixion-glow.desktop";
     };
-
-    # ── KWallet ───────────────────────────────────────────────────────────
-    # Unlock the secret store on login.
-    security.pam.services.sddm.enableKwallet = lib.mkDefault true;
   };
 }

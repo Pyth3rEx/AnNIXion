@@ -9,12 +9,11 @@
     window-rewrite-default = "󰊠";
     window-rewrite = {
       kitty = "󰆍";
-      konsole = "󰆍";
       onlyoffice = "󰏆";
       firefox = "󰈹";
       code = "󰨞";
       codium = "󰨞";
-      qgit = "󰅷";
+      "title<.*QGit>" = "󰊢";
       azahar = "󰮂";
       obsidian = "󰹕";
       mousepad = "󱓧";

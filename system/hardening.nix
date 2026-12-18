@@ -4,7 +4,6 @@
 # What is disabled, and what is deliberately left alone: docs/hardening.md
 {
   lib,
-  pkgs,
   ...
 }:
 
@@ -37,28 +36,12 @@ in
   documentation.info.enable = harden false;
   documentation.doc.enable = harden false;
 
-  # Puts akonadi and kdepim-runtime on PATH — IMAP/EWS/Google/Kolab/DAV
-  # agents with no mail client to use them.
-  programs.kde-pim.enable = harden false;
-
-  environment.plasma6.excludePackages = with pkgs.kdePackages; [
-    krdp # second RDP server, next to xrdp
-    plasma-browser-integration # native messaging host into the browser
-    ffmpegthumbs # thumbnails by parsing whatever is in the directory
-    elisa
-    khelpcenter
-    plasma-workspace-wallpapers
-    plasma-keyboard
-    qtvirtualkeyboard
-  ];
-
   # Only geoclue2 and fwupd change anything; the rest are already off
   # and named so intent survives an upstream flip.
   services.geoclue2.enable = harden false;
   services.fwupd.enable = harden false;
   services.avahi.enable = harden false;
   services.printing.enable = harden false;
-  services.gvfs.enable = harden false;
   services.blueman.enable = harden false;
   services.locate.enable = harden false;
 
